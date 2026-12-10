@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#022851" />
+  <meta name="color-scheme" content="dark" />
+  <title>Toes Down — Offline</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background-color: #011b38;
+      color: #fffdf4;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(90% 45% at 50% 0%, #154e8c 0%, transparent 70%),
+        linear-gradient(180deg, #03305f 0%, #011b38 100%);
+    }
+    .card {
+      width: 100%;
+      max-width: 380px;
+      padding: 28px 24px;
+      border-radius: 28px;
+      text-align: center;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05));
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: #ffd24d;
+    }
+    p {
+      margin: 0 0 22px;
+      font-size: 0.95rem;
+      line-height: 1.45;
+      color: #d3e1f2;
+      font-weight: 600;
+    }
+    button {
+      width: 100%;
+      height: 56px;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 1.125rem;
+      font-weight: 800;
+      color: #022851;
+      background: linear-gradient(180deg, #ffe07a 0%, #ffbf00 55%, #f2a900 100%);
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.8), 0 6px 0 #9c6a00;
+    }
+    button:active {
+      transform: translateY(4px);
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.8), 0 2px 0 #9c6a00;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>You&apos;re Offline</h1>
+    <p>Reconnect to Wi-Fi or cellular data to load Toes Down and grab the latest word packs.</p>
+    <button type="button" onclick="window.location.reload()">Try Again</button>
+  </main>
+</body>
+</html>

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import "./globals.css";
 
 // Fonts load straight from Google Fonts rather than via next/font: Next 15.2's
@@ -44,6 +45,7 @@ export default function RootLayout({
         <link rel="stylesheet" href={GOOGLE_FONTS_URL} />
       </head>
       <body>
+        <ServiceWorkerRegister />
         <div className="app-shell">{children}</div>
       </body>
     </html>
