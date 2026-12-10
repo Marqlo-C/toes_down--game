@@ -1,51 +1,73 @@
 "use client";
 
-import { useState } from "react";
-import PackSelection from "@/components/PackSelection";
-import Gameplay from "@/components/Gameplay";
-import GameResults from "@/components/GameResults";
+import { useEffect, useState } from "react";
+import Gameplay from "@/components/game/Gameplay";
+import PackSelection, { type PackSelectionState } from "@/components/packs/PackSelection";
+import GameResults from "@/components/results/GameResults";
+import { loadSavedPacks, savePacks } from "@/lib/customPacks";
+import type { Card, GameScore } from "@/types/game";
+
+/** Length of a round, in seconds. */
+const ROUND_SECONDS = 60;
+
+type Screen = "selection" | "playing" | "results";
+
+const EMPTY_SCORE: GameScore = { correct: 0, skipped: 0, items: [] };
 
 export default function Home() {
-  const [gameState, setGameState] = useState<
-    "selection" | "playing" | "results"
-  >("selection");
-  const [gameItems, setGameItems] = useState<string[]>([]);
-  const [gameScore, setGameScore] = useState({ correct: 0, skipped: 0 });
+  const [screen, setScreen] = useState<Screen>("selection");
+  const [packSelection, setPackSelection] = useState<PackSelectionState>({ selectedKeys: [], customPacks: [] });
+  const [gameItems, setGameItems] = useState<Card[]>([]);
+  const [score, setScore] = useState<GameScore>(EMPTY_SCORE);
+  // Bumped for every round so <Gameplay> remounts with fresh state (and a fresh shuffle).
+  const [roundId, setRoundId] = useState(0);
+  const [packsLoaded, setPacksLoaded] = useState(false);
 
-  const handleStartGame = (items: string[]) => {
+  // Custom packs are saved in this browser until the player deletes them.
+  useEffect(() => {
+    const saved = loadSavedPacks();
+    setPackSelection((prev) => ({ ...prev, customPacks: [...saved, ...prev.customPacks] }));
+    setPacksLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (packsLoaded) savePacks(packSelection.customPacks); // never overwrite storage before loading it
+  }, [packsLoaded, packSelection.customPacks]);
+
+  const startRound = (items: Card[]) => {
     setGameItems(items);
-    setGameState("playing");
+    setRoundId((id) => id + 1);
+    setScreen("playing");
   };
 
-  const handleGameFinish = (score: { correct: number; skipped: number }) => {
-    setGameScore(score);
-    setGameState("results");
-  };
-
-  const handlePlayAgain = () => {
-    setGameState("selection");
+  const handleGameFinish = (finalScore: GameScore) => {
+    setScore(finalScore);
+    setScreen("results");
   };
 
   return (
-    <main className="min-h-screen flex flex-col">
-      <div className="flex-grow py-4 md:py-6">
-        {gameState === "selection" && (
-          <PackSelection onStartGame={handleStartGame} />
-        )}
+    <main>
+      {screen === "selection" && (
+        <PackSelection value={packSelection} onChange={setPackSelection} onStartGame={startRound} />
+      )}
 
-        {gameState === "playing" && (
-          <Gameplay
-            gameItems={gameItems}
-            timeLimit={60}
-            onFinish={handleGameFinish}
-            onCancel={() => setGameState("selection")}
-          />
-        )}
+      {screen === "playing" && (
+        <Gameplay
+          key={roundId}
+          gameItems={gameItems}
+          timeLimit={ROUND_SECONDS}
+          onFinish={handleGameFinish}
+          onCancel={() => setScreen("selection")}
+        />
+      )}
 
-        {gameState === "results" && (
-          <GameResults score={gameScore} onPlayAgain={handlePlayAgain} />
-        )}
-      </div>
+      {screen === "results" && (
+        <GameResults
+          score={score}
+          onRunItBack={() => startRound(gameItems)}
+          onChangePacks={() => setScreen("selection")}
+        />
+      )}
     </main>
   );
 }

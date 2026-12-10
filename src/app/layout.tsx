@@ -1,27 +1,24 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono, Fredoka } from "next/font/google";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const fredoka = Fredoka({
-  variable: "--font-fredoka",
-  subsets: ["latin"],
-  weight: "700",
-});
+// Fonts load straight from Google Fonts rather than via next/font: Next 15.2's
+// font downloader crashes the build when Google serves a font file URL without a
+// file extension ("Cannot read properties of null (reading '1')").
+// Baloo 2 = chunky display face (headings, wordmark); Nunito = rounded body face.
+const GOOGLE_FONTS_URL =
+  "https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800;900&display=swap";
 
 export const metadata: Metadata = {
   title: "Toes Down",
-  description:
-    "A web clone of Heads-Up",
+  description: "A Heads Up–style party game made for Aggies. Go Ags!",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  themeColor: "#022851",
 };
 
 export default function RootLayout({
@@ -32,15 +29,12 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
-        <meta
-          name="viewport"
-          content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
-        />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="stylesheet" href={GOOGLE_FONTS_URL} />
       </head>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} ${fredoka.variable} antialiased`}
-      >
-        <div className="vscode-container">{children}</div>
+      <body>
+        <div className="app-shell">{children}</div>
       </body>
     </html>
   );

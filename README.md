@@ -25,23 +25,27 @@ A mobile-first "Heads Up"-style party game with fullscreen swipe controls, built
 
 ## Current Features
 
-- Fullscreen party-play flow with swipe controls
-- Mobile-optimized layouts across selection, countdown, gameplay, and results
-- End-game confirmation when exiting/gesturing back during a round
-- Audio feedback for correct and skip actions
-- Custom pack creator (name + one prompt per line)
-- Poster-style home screen branding with o_toe title treatment
-- Built-in pack names rendered in Title Case
-- Desktop keyboard controls (arrow keys)
+- "Aggie Night" look: Aggie Blue and Gold, glass panels, candy-style 3D buttons and tiles
+- Fullscreen party-play flow with swipe controls (arrow keys on desktop)
+- How-to-play screen, 3-2-1 countdown, and a bike-lane timer that turns red in the last 10 seconds
+- Each card shows its pack name and number
+- Pause anytime: the pause button, the back gesture, or leaving fullscreen opens a Paused sheet that freezes the clock
+- Results with a campus rank (Lost on the Quad → Gunrock) and matching headline, accuracy, a full word recap, and "Run it back" to replay the same packs
+- Custom pack editor (name + one card per line). Custom packs are saved in the browser until you delete them
+- Share custom packs: send a link (opens the game with the pack ready to add) or a `.toes-down.json` file; upload a pack file or a plain `.txt` list (one card per line)
+- Audio feedback for correct and skip
 
 ## Word Packs
 
-- **Animals** — common animals
-- **Movies and Shows** — film and TV titles
-- **UC Davis Trivia** — campus and Aggie-themed prompts
-- **Sports** — sports and athletic activities
+**UC Davis** (Aggie-made)
+- **UC Davis Trivia** — traditions and student life: Picnic Day, the Doxie Derby, Pajamarino, the CoHo, Eggheads
+- **Campus Landmarks** — the Death Star, the Silo, Shields Library, Mondavi Center, the Domes
+- **Only in Davis** — the town: Farmers Market, the Toad Tunnel, bike-only traffic lights, the Causeway bats
 
-Custom packs are added at runtime from the home screen and merged with selected built-in packs for each game.
+**Classics** (Heads Up–style starters)
+- **Animals**, **Movies and Shows**, **Sports**, **Act It Out**, **Food and Drink**, **Around the World**, **Famous Faces**, **Music**, **Characters**, **Jobs**
+
+Custom packs are added from the home screen and merged with selected built-in packs for each game.
 
 ## Controls
 
@@ -52,9 +56,9 @@ Custom packs are added at runtime from the home screen and merged with selected 
 
 ## UX Notes
 
-- On phones, gameplay is designed for fullscreen landscape play.
-- If fullscreen is interrupted, the app prompts to end or resume cleanly.
-- Back gesture/navigation during a round triggers a confirmation dialog.
+- On phones, gameplay is designed for fullscreen landscape play. Held upright, the layout stacks the card above the counters.
+- If fullscreen is interrupted or the back gesture fires mid-round, the game pauses; Resume restores fullscreen.
+- iPhone Safari can't go fullscreen, so the "Go fullscreen" prompt is hidden there.
 
 ## Tech Stack
 
@@ -73,9 +77,37 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-### Static Assets
+```bash
+npm run lint       # ESLint
+npm run typecheck  # TypeScript, no emit
+npm run build      # production build
+```
 
-Audio and image resources used by the game are in `public/resources/`.
+## Project Structure
+
+```
+src/
+├── app/                     # Next.js App Router: routing only
+│   ├── layout.tsx
+│   ├── page.tsx             # switches between selection → playing → results
+│   ├── globals.css
+│   └── api/
+│       ├── packs/route.ts   # GET  → list of built-in packs
+│       └── items/route.ts   # POST → prompts for the chosen pack ids
+├── components/
+│   ├── brand/               # Wordmark, ToeO (the toe "o"), SkyDecor (cow spots + sparkles)
+│   ├── game/                # Gameplay orchestrator + GameSetup, Countdown, PlayingScreen, PausedDialog
+│   ├── packs/               # PackSelection home screen + CustomPackEditor sheet
+│   ├── results/             # GameResults
+│   └── ui/                  # Icons
+├── hooks/                   # useGameState, useSwipeControls, useFullscreen, useGameSounds
+├── lib/                     # packs (server-only file access), customPacks (saving + sharing), ranks, text, shuffle
+├── types/                   # shared game types
+└── data/packs/              # built-in word packs, one .txt per pack, plus packs.json settings
+public/
+├── images/                  # o-toe.png
+└── sounds/                  # correct.mov, skip.mp3
+```
 
 ## Deployment
 
@@ -88,6 +120,25 @@ To deploy your own instance:
 
 ## Adding Word Packs
 
-Add a `.txt` file to `src/data/` with one word or phrase per line. It will automatically appear as a selectable pack.
+Add a `.txt` file to `src/data/packs/` with one word or phrase per line. Name it in kebab-case (`late-night-snacks.txt`); the display name is generated from the file name ("Late Night Snacks"). It appears as a selectable pack automatically.
 
-If you want a specific display order, adjust the ordering logic in `src/utils/game.ts`.
+To give a pack a tag and tile color, add it to `src/data/packs/packs.json`:
+
+```json
+"late-night-snacks": { "tag": "Munchies", "color": "blue" }
+```
+
+Colors: `gold`, `cream`, `blue`, `slate`. Packs listed there show first, in that order; any others follow alphabetically with no tag.
+
+## Ranks
+
+The rank ladder and results headlines live in `src/lib/ranks.ts`. Each rank has a name, the minimum correct answers to earn it, and a headline. Keep the list sorted by `min`.
+
+## Sharing Custom Packs
+
+Custom packs never touch the server. They're saved in the player's browser (`localStorage`) and shared in two ways:
+
+- **Link:** the pack is encoded in the URL's `#pack=…` hash, which browsers don't send to the server. Opening the link shows a preview before anything is added. Very large packs are too long for a link, so the game offers the file instead.
+- **File:** a small JSON file (`{ "format": "toes-down-pack", "version": 1, "name", "cards" }`). Uploading also accepts a plain `.txt` list.
+
+Everything imported is validated in `src/lib/customPacks.ts`: max 40-character names, 80-character cards, and 300 cards; duplicates are dropped; at least 3 cards are required.
