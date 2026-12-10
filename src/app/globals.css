@@ -79,8 +79,14 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .screen > * { position: relative; }
 .screen__spacer { flex-grow: 1; }
 /* Home packs everything into one phone screen. */
-.screen--home { gap: 14px; padding-top: 16px; }
-.screen--home .hero { gap: 8px; }
+.screen--home {
+  gap: 14px;
+  padding-top: 16px;
+  /* Shelf tiles: exactly 2 full tiles + a 0.35-tile peek of the next on any phone width. */
+  --tile-w: calc((min(100vw, 440px) - 40px - 24px) / 2.35);
+}
+.screen--home .wordmark { font-size: clamp(2.8rem, 15vw, 3.7rem); margin: 2px 0 4px; }
+.screen--home .hero { gap: 6px; }
 .screen--home .stack { gap: 8px; }
 .screen--home .section-title { font-size: 1.3rem; }
 
@@ -429,19 +435,19 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 }
 .shelf::-webkit-scrollbar { display: none; }
 .shelf > * { flex: 0 0 auto; scroll-snap-align: start; }
-.shelf .pack-tile { width: 136px; min-height: 86px; padding: 10px 12px; border-radius: 20px; }
+.shelf .pack-tile { width: var(--tile-w, 136px); min-height: 96px; padding: 10px 12px; border-radius: 20px; }
 .shelf .pack-tile__tag { white-space: nowrap; }
 .shelf .pack-tile[aria-pressed="true"] {
   box-shadow: var(--candy-highlight), 0 6px 0 var(--tile-base), 0 0 0 3px #fff, 0 10px 16px rgba(0, 0, 0, 0.4);
 }
-.shelf .pack-tile__name { font-size: 1.125rem; }
-.shelf .custom-pack-row { width: 136px; }
+.shelf .pack-tile__name { font-size: 1.2rem; }
+.shelf .custom-pack-row { width: var(--tile-w, 136px); }
 .shelf .custom-pack-row .pack-tile { width: 100%; }
 .shelf .custom-pack-row__options { top: -6px; right: -6px; }
 
 .shelf-action {
-  width: 104px;
-  min-height: 86px;
+  width: var(--tile-w, 136px);
+  min-height: 96px;
   border-radius: 20px;
   border: 2px dashed rgba(255, 255, 255, 0.35);
   background: rgba(255, 255, 255, 0.04);

@@ -191,7 +191,6 @@ export default function PackSelection({ value, onChange, onStartGame }: PackSele
       <header className="hero" ref={heroRef}>
         <span className="chip">A UC Davis party game</span>
         <Wordmark as="h1" />
-        <p className="tagline">Moo-ve fast, guess faster.</p>
       </header>
 
       <section className="stack" aria-labelledby="packs-heading">
