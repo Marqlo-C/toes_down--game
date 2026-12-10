@@ -30,7 +30,7 @@ A mobile-first "Heads Up"-style party game with fullscreen swipe controls, built
 - End-game confirmation when exiting/gesturing back during a round
 - Audio feedback for correct and skip actions
 - Custom pack creator (name + one prompt per line)
-- Poster-style home screen branding with o_toe title treatment
+- Poster-style home screen branding with the toe-"o" wordmark
 - Built-in pack names rendered in Title Case
 - Desktop keyboard controls (arrow keys)
 
@@ -73,9 +73,36 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-### Static Assets
+```bash
+npm run lint       # ESLint
+npm run typecheck  # TypeScript, no emit
+npm run build      # production build
+```
 
-Audio and image resources used by the game are in `public/resources/`.
+## Project Structure
+
+```
+src/
+├── app/                     # Next.js App Router: routing only
+│   ├── layout.tsx
+│   ├── page.tsx             # switches between selection → playing → results
+│   ├── globals.css
+│   └── api/
+│       ├── packs/route.ts   # GET  → list of built-in packs
+│       └── items/route.ts   # POST → prompts for the chosen pack ids
+├── components/
+│   ├── brand/               # Wordmark (title with the toe "o")
+│   ├── game/                # Gameplay orchestrator + GameSetup, Countdown, PlayingScreen
+│   ├── packs/               # PackSelection home screen + CustomPackEditor
+│   └── results/             # GameResults
+├── hooks/                   # useGameState, useSwipeControls, useFullscreen, useGameSounds
+├── lib/                     # packs (server-only file access), text, shuffle
+├── types/                   # shared game types
+└── data/packs/              # built-in word packs, one .txt per pack
+public/
+├── images/                  # o-toe.png
+└── sounds/                  # correct.mov, skip.mp3
+```
 
 ## Deployment
 
@@ -88,6 +115,6 @@ To deploy your own instance:
 
 ## Adding Word Packs
 
-Add a `.txt` file to `src/data/` with one word or phrase per line. It will automatically appear as a selectable pack.
+Add a `.txt` file to `src/data/packs/` with one word or phrase per line. Name it in kebab-case (`late-night-snacks.txt`); the display name is generated from the file name ("Late Night Snacks"). It appears as a selectable pack automatically.
 
-If you want a specific display order, adjust the ordering logic in `src/utils/game.ts`.
+Packs listed in `FEATURED_ORDER` in `src/lib/packs.ts` show first, in that order; any others follow alphabetically.

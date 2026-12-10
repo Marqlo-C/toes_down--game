@@ -1,15 +1,13 @@
 "use client";
 
-import React from "react";
+import type { ScoreSummary } from "@/types/game";
 
 interface GameResultsProps {
-  score: {
-    correct: number;
-    skipped: number;
-  };
+  score: ScoreSummary;
   onPlayAgain: () => void;
 }
 
+/** End-of-round score card. */
 export default function GameResults({ score, onPlayAgain }: GameResultsProps) {
   const totalItems = score.correct + score.skipped;
   const accuracy =

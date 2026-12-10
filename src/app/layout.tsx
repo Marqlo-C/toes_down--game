@@ -40,7 +40,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${fredoka.variable} antialiased`}
       >
-        <div className="vscode-container">{children}</div>
+        <div className="app-shell">{children}</div>
       </body>
     </html>
   );

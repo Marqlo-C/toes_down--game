@@ -1,26 +1,27 @@
-import { getPackItems } from '@/utils/game';
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from "next/server";
+import { isKnownPackId, readPackItems } from "@/lib/packs";
 
+/** POST /api/items  body: `{ packs: string[] }` (pack ids) → `string[]` of prompts */
 export async function POST(req: NextRequest) {
+  let body: unknown;
   try {
-    const body = await req.json();
-    
-    if (!body.packs || !Array.isArray(body.packs) || body.packs.length === 0) {
-      return NextResponse.json(
-        { error: 'Invalid request. Please provide an array of pack names.' },
-        { status: 400 }
-      );
-    }
-    
-    let allItems: string[] = [];
-    for (const packName of body.packs) {
-      const items = getPackItems(packName);
-      allItems = [...allItems, ...items];
-    }
-    
-    return NextResponse.json(allItems);
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Request body must be JSON." }, { status: 400 });
+  }
+
+  const packs = (body as { packs?: unknown } | null)?.packs;
+  if (!Array.isArray(packs) || packs.length === 0 || !packs.every(isKnownPackId)) {
+    return NextResponse.json(
+      { error: "Provide `packs` as a non-empty array of known pack ids." },
+      { status: 400 }
+    );
+  }
+
+  try {
+    return NextResponse.json(packs.flatMap(readPackItems));
   } catch (error) {
-    console.error('Error getting pack items:', error);
-    return NextResponse.json({ error: 'Failed to fetch items' }, { status: 500 });
+    console.error("Error reading pack items:", error);
+    return NextResponse.json({ error: "Failed to fetch items" }, { status: 500 });
   }
 }

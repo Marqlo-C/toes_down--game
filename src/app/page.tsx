@@ -1,49 +1,47 @@
 "use client";
 
 import { useState } from "react";
-import PackSelection from "@/components/PackSelection";
-import Gameplay from "@/components/Gameplay";
-import GameResults from "@/components/GameResults";
+import Gameplay from "@/components/game/Gameplay";
+import PackSelection from "@/components/packs/PackSelection";
+import GameResults from "@/components/results/GameResults";
+import type { ScoreSummary } from "@/types/game";
+
+/** Length of a round, in seconds. */
+const ROUND_SECONDS = 60;
+
+type Screen = "selection" | "playing" | "results";
 
 export default function Home() {
-  const [gameState, setGameState] = useState<
-    "selection" | "playing" | "results"
-  >("selection");
+  const [screen, setScreen] = useState<Screen>("selection");
   const [gameItems, setGameItems] = useState<string[]>([]);
-  const [gameScore, setGameScore] = useState({ correct: 0, skipped: 0 });
+  const [score, setScore] = useState<ScoreSummary>({ correct: 0, skipped: 0 });
 
   const handleStartGame = (items: string[]) => {
     setGameItems(items);
-    setGameState("playing");
+    setScreen("playing");
   };
 
-  const handleGameFinish = (score: { correct: number; skipped: number }) => {
-    setGameScore(score);
-    setGameState("results");
-  };
-
-  const handlePlayAgain = () => {
-    setGameState("selection");
+  const handleGameFinish = (finalScore: ScoreSummary) => {
+    setScore(finalScore);
+    setScreen("results");
   };
 
   return (
     <main className="min-h-screen flex flex-col">
       <div className="flex-grow py-4 md:py-6">
-        {gameState === "selection" && (
-          <PackSelection onStartGame={handleStartGame} />
-        )}
+        {screen === "selection" && <PackSelection onStartGame={handleStartGame} />}
 
-        {gameState === "playing" && (
+        {screen === "playing" && (
           <Gameplay
             gameItems={gameItems}
-            timeLimit={60}
+            timeLimit={ROUND_SECONDS}
             onFinish={handleGameFinish}
-            onCancel={() => setGameState("selection")}
+            onCancel={() => setScreen("selection")}
           />
         )}
 
-        {gameState === "results" && (
-          <GameResults score={gameScore} onPlayAgain={handlePlayAgain} />
+        {screen === "results" && (
+          <GameResults score={score} onPlayAgain={() => setScreen("selection")} />
         )}
       </div>
     </main>
