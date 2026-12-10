@@ -11,6 +11,14 @@ const GOOGLE_FONTS_URL =
 export const metadata: Metadata = {
   title: "Toes Down",
   description: "A Heads Up–style party game made for Aggies. Go Ags!",
+  icons: {
+    apple: "/icons/apple-touch-icon.png",
+  },
+  appleWebApp: {
+    capable: true,
+    title: "Toes Down",
+    statusBarStyle: "black-translucent",
+  },
 };
 
 export const viewport: Viewport = {

@@ -57,7 +57,8 @@ body {
     radial-gradient(80% 35% at 50% 100%, rgba(111, 207, 235, 0.2) 0%, transparent 70%),
     linear-gradient(180deg, var(--aggie-blue-lift) 0%, var(--aggie-blue-deep) 100%);
   background-color: var(--aggie-blue-deep);
-  background-attachment: fixed;
+  background-size: 100% 100lvh;
+  background-repeat: no-repeat;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -84,14 +85,16 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   flex-direction: column;
   gap: 20px;
 }
-.screen > * { position: relative; }
+.screen > * { position: relative; z-index: 1; }
 .screen__spacer { flex-grow: 1; }
 
 .sky {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100vw;
+  height: 100lvh;
   pointer-events: none;
   z-index: 0;
 }
@@ -197,6 +200,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   padding: 3px 10px;
   border-radius: var(--radius-pill);
   background: rgba(255, 191, 0, 0.16);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   color: var(--gold-text);
   font-size: 0.8125rem;
   font-weight: 900;
@@ -206,6 +211,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 
 .glass {
   background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   border: var(--glass-border);
   box-shadow: var(--glass-shadow);
 }
