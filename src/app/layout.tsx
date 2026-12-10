@@ -1,20 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Baloo_2, Nunito } from "next/font/google";
 import "./globals.css";
 
-/** Display face: chunky, rounded headings and the wordmark. */
-const baloo = Baloo_2({
-  variable: "--font-baloo",
-  subsets: ["latin"],
-  weight: ["600", "800"],
-});
-
-/** Body face: friendly rounded sans for everything else. */
-const nunito = Nunito({
-  variable: "--font-nunito",
-  subsets: ["latin"],
-  weight: ["500", "700", "800", "900"],
-});
+// Fonts load straight from Google Fonts rather than via next/font: Next 15.2's
+// font downloader crashes the build when Google serves a font file URL without a
+// file extension ("Cannot read properties of null (reading '1')").
+// Baloo 2 = chunky display face (headings, wordmark); Nunito = rounded body face.
+const GOOGLE_FONTS_URL =
+  "https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800;900&display=swap";
 
 export const metadata: Metadata = {
   title: "Toes Down",
@@ -36,7 +28,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${baloo.variable} ${nunito.variable}`}>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="stylesheet" href={GOOGLE_FONTS_URL} />
+      </head>
+      <body>
         <div className="app-shell">{children}</div>
       </body>
     </html>
