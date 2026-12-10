@@ -1,6 +1,7 @@
 "use client";
 
 import SkyDecor from "@/components/brand/SkyDecor";
+import RankBadge from "@/components/results/RankBadge";
 import { rankFor } from "@/lib/ranks";
 import type { GameScore } from "@/types/game";
 
@@ -44,7 +45,7 @@ export default function GameResults({ score, onRunItBack, onChangePacks }: GameR
       </section>
 
       <section className="rank-card glass" aria-label="Your rank">
-        <span className="step__number rank-card__badge" aria-hidden="true">{level}</span>
+        <RankBadge icon={rank.icon} level={level} />
         <div className="rank-card__body">
           <div className="rank-card__label">Your rank</div>
           <div className="rank-card__name">{rank.name}</div>
