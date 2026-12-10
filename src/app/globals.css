@@ -357,6 +357,40 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   color: var(--muted);
 }
 
+/* Slim bar that replaces the big header once it scrolls away. */
+.top-bar {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  z-index: 6;
+  width: 100%;
+  max-width: 440px;
+  padding: max(10px, env(safe-area-inset-top)) 20px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 0 0 22px 22px;
+  background: rgba(1, 27, 56, 0.62);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.06), 0 12px 30px rgba(0, 0, 0, 0.3);
+  transform: translate(-50%, -110%);
+  transition: transform 0.25s ease;
+  pointer-events: none;
+}
+.top-bar--shown { transform: translate(-50%, 0); }
+.mini-wordmark {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.6rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: var(--ink);
+  text-shadow: 0 1px 0 var(--gold), 0 2px 0 #e9a400, 0 3px 0 var(--gold-base), 0 6px 10px rgba(0, 0, 0, 0.4);
+}
+
 /* Start button pinned to the bottom of the home screen on a frosted-glass tray:
    packs blur softly as they scroll underneath instead of showing through. */
 .start-dock {

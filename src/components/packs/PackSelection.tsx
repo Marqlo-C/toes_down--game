@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import SkyDecor from "@/components/brand/SkyDecor";
 import Wordmark from "@/components/brand/Wordmark";
+import CompactTopBar from "@/components/packs/CompactTopBar";
 import CustomPackEditor from "@/components/packs/CustomPackEditor";
 import ImportPackDialog from "@/components/packs/ImportPackDialog";
 import PackActionsSheet from "@/components/packs/PackActionsSheet";
@@ -68,6 +69,17 @@ export default function PackSelection({ value, onChange, onStartGame }: PackSele
   /** Pack waiting for the player to confirm an import (from a link or a file). */
   const [pendingImport, setPendingImport] = useState<ParseResult | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
+  /** True once the big header has scrolled off screen. */
+  const [heroHidden, setHeroHidden] = useState(false);
+
+  useEffect(() => {
+    const hero = heroRef.current;
+    if (!hero || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => setHeroHidden(!entry.isIntersecting));
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, []);
 
   // Opened from a share link (…/#pack=…)? Offer to add it, then tidy the URL.
   useEffect(() => {
@@ -174,7 +186,9 @@ export default function PackSelection({ value, onChange, onStartGame }: PackSele
     <div className="screen">
       <SkyDecor />
 
-      <header className="hero">
+      <CompactTopBar shown={heroHidden} pickedCount={pickedCount} />
+
+      <header className="hero" ref={heroRef}>
         <span className="chip">A UC Davis party game</span>
         <Wordmark as="h1" />
         <p className="tagline">
