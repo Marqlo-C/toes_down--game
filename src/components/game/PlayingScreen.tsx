@@ -1,12 +1,16 @@
 import type { TouchEvent } from "react";
+import { ArrowsHorizontal, ArrowsVertical, Bike } from "@/components/ui/Icons";
 import type { ScoreSummary } from "@/types/game";
+
+/** Below this many seconds the lane turns Unitrans red. */
+const DANGER_SECONDS = 10;
 
 interface PlayingScreenProps {
   word: string;
   score: ScoreSummary;
   timeLeft: number;
   timeLimit: number;
-  /** Briefly true after a correct answer, to flash "CORRECT!". */
+  /** Briefly true after a correct answer, to flash "Got it!". */
   showCorrect: boolean;
   /** Dims the card while the next word is loading. */
   dimmed: boolean;
@@ -17,13 +21,23 @@ interface PlayingScreenProps {
   onTouchEnd: (e: TouchEvent<HTMLElement>) => void;
 }
 
-function timerClassFor(percent: number): string {
-  if (percent < 25) return "timer-danger";
-  if (percent < 50) return "timer-warning";
-  return "";
+function formatClock(seconds: number): string {
+  const s = Math.max(0, seconds);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
-/** Landscape play area: skips | word card | correct count, with the timer on top. */
+/** Faint cow spots in the corners of the word card. */
+function CardSpots() {
+  return (
+    <svg className="word-card__spots" aria-hidden="true" viewBox="0 0 500 240" preserveAspectRatio="none">
+      <path d="M-10 -10c40-6 80 10 74 44s-48 40-70 28-18-66-4-72z" fill="#022851" opacity="0.08" />
+      <path d="M440 170c30-12 70 4 66 34s-40 44-62 36-30-58-4-70z" fill="#022851" opacity="0.08" />
+      <path d="M470 20c14-6 30 2 28 16s-18 18-28 14-12-26 0-30z" fill="#022851" opacity="0.06" />
+    </svg>
+  );
+}
+
+/** Play area: bike-lane timer on top, word card in the middle, skip / got-it counters at the sides. */
 export default function PlayingScreen({
   word,
   score,
@@ -38,52 +52,60 @@ export default function PlayingScreen({
   onTouchEnd,
 }: PlayingScreenProps) {
   const timerPercent = Math.max(0, Math.min(100, (timeLeft / timeLimit) * 100));
+  const inDanger = timeLeft <= DANGER_SECONDS;
+
+  const cardClass = ["word-card", showCorrect && "word-card--correct", dimmed && !showCorrect && "word-card--dimmed"]
+    .filter(Boolean)
+    .join(" ");
 
   return (
-    <div className="game-fullscreen flex flex-col" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-      {needsFullscreenResume && (
-        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-50">
-          <button type="button" onClick={onResumeFullscreen} className="button button-primary">
-            Tap to resume fullscreen
-          </button>
-        </div>
-      )}
-
-      <div className="game-timer-track">
+    <div className="play" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      <div className="play__top">
         <div
-          className={`timer-bar h-full ${timerClassFor(timerPercent)}`}
-          style={{ width: `${timerPercent}%` }}
-        />
-      </div>
-
-      <div className="flex-1 flex items-center px-3 md:px-6 gap-2 md:gap-4">
-        <div className="game-side-indicator">
-          <div className="text-3xl">↔</div>
-          <div className="text-xs opacity-50 mt-1">Swipe L/R</div>
-          <div className="skipped text-2xl font-bold mt-2">{score.skipped}</div>
-        </div>
-
-        <div
-          className={`game-word-card flex-1 flex items-center justify-center rounded-2xl${
-            showCorrect ? " game-word-card--correct" : ""
-          }${dimmed ? " opacity-60" : ""}`}
+          className="lane"
+          role="progressbar"
+          aria-label="Time left"
+          aria-valuemin={0}
+          aria-valuemax={timeLimit}
+          aria-valuenow={timeLeft}
         >
-          <span className="game-word-text">{showCorrect ? "CORRECT!" : word}</span>
+          <div className={inDanger ? "lane__fill lane__fill--danger" : "lane__fill"} style={{ width: `calc(${timerPercent}% - 4px)` }}>
+            <Bike className="lane__bike" />
+          </div>
         </div>
-
-        <div className="game-side-indicator">
-          <div className="text-3xl">↕</div>
-          <div className="text-xs opacity-50 mt-1">Swipe U/D</div>
-          <div className="score-correct text-2xl font-bold mt-2">{score.correct}</div>
-        </div>
-      </div>
-
-      <div className="flex items-center justify-between px-3 md:px-8 py-3 gap-2">
-        <div className="text-xl font-bold opacity-70">{timeLeft}s</div>
-        <button type="button" onClick={onEndGame} className="button text-sm">
-          End Game
+        <span className="clock">{formatClock(timeLeft)}</span>
+        <button type="button" onClick={onEndGame} className="btn btn-glass" style={{ width: "auto", height: 44 }}>
+          End
         </button>
       </div>
+
+      {needsFullscreenResume && (
+        <button type="button" onClick={onResumeFullscreen} className="btn btn-glass" style={{ alignSelf: "center", width: "auto" }}>
+          Tap to go fullscreen
+        </button>
+      )}
+
+      <div className="play__main">
+        <div className={cardClass} aria-live="polite">
+          <CardSpots />
+          <span className="word-card__word">{showCorrect ? "Got it!" : word}</span>
+        </div>
+
+        <div className="play__counters">
+          <div className="side-panel side-panel--skip glass">
+            <ArrowsHorizontal size={26} strokeWidth={2.6} />
+            <span className="side-panel__count">{score.skipped}</span>
+            <span className="side-panel__label">Skipped</span>
+          </div>
+          <div className="side-panel side-panel--gold">
+            <ArrowsVertical size={26} strokeWidth={2.6} />
+            <span className="side-panel__count">{score.correct}</span>
+            <span className="side-panel__label">Got it</span>
+          </div>
+        </div>
+      </div>
+
+      <p className="play__hint">Swipe up or down when you get it · swipe sideways to skip</p>
     </div>
   );
 }

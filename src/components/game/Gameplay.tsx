@@ -195,8 +195,8 @@ export default function Gameplay({ gameItems, timeLimit, onFinish, onCancel }: G
 
   // "finished" is handed to the parent via onFinish, which swaps to the results screen.
   return (
-    <div className="container">
-      <div className="text-center opacity-60">Loading game...</div>
+    <div className="screen">
+      <p className="tagline">Loading game…</p>
     </div>
   );
 }

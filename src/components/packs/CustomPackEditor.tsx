@@ -38,8 +38,8 @@ export default function CustomPackEditor({ onSave }: CustomPackEditorProps) {
   };
 
   return (
-    <div className="mb-4">
-      <h3 className="start-poster-section-title mt-2">Custom Pack Editor</h3>
+    <div className="glass pop-in" style={{ borderRadius: 24, padding: 16 }}>
+      <h3 className="section-title" style={{ fontSize: "1.25rem", marginBottom: 12 }}>Your pack</h3>
       <div className="mb-3">
         <input
           type="text"
@@ -61,7 +61,7 @@ export default function CustomPackEditor({ onSave }: CustomPackEditorProps) {
         />
       </div>
       {error && <p className="text-xs text-rose-300 mb-3">{error}</p>}
-      <button type="button" onClick={handleSave} className="button w-full">
+      <button type="button" onClick={handleSave} className="btn btn-candy btn-candy--white" style={{ height: 52, fontSize: "1.15rem" }}>
         Save Custom Pack
       </button>
     </div>

@@ -27,11 +27,10 @@ export default function Home() {
   };
 
   return (
-    <main className="min-h-screen flex flex-col">
-      <div className="flex-grow py-4 md:py-6">
-        {screen === "selection" && <PackSelection onStartGame={handleStartGame} />}
+    <main>
+      {screen === "selection" && <PackSelection onStartGame={handleStartGame} />}
 
-        {screen === "playing" && (
+      {screen === "playing" && (
           <Gameplay
             gameItems={gameItems}
             timeLimit={ROUND_SECONDS}
@@ -40,10 +39,9 @@ export default function Home() {
           />
         )}
 
-        {screen === "results" && (
+      {screen === "results" && (
           <GameResults score={score} onPlayAgain={() => setScreen("selection")} />
         )}
-      </div>
     </main>
   );
 }

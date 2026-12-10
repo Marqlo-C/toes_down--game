@@ -1,12 +1,32 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { CSSProperties } from "react";
+import SkyDecor from "@/components/brand/SkyDecor";
 import Wordmark from "@/components/brand/Wordmark";
 import CustomPackEditor from "@/components/packs/CustomPackEditor";
+import { ArrowsHorizontal, ArrowsVertical, CheckBadge, Close, Plus } from "@/components/ui/Icons";
 import type { CustomPack, Pack } from "@/types/game";
 
 interface PackSelectionProps {
   onStartGame: (items: string[]) => void;
+}
+
+/** Candy colors cycled across tiles: gold, cream, Rec Pool blue, slate. */
+const TILE_PALETTE = [
+  { top: "#FFDA6B", bottom: "#FFB300", base: "#B37A00" },
+  { top: "#FFFBEF", bottom: "#F3E4BC", base: "#B8A26C" },
+  { top: "#D7F3FB", bottom: "#93D9EE", base: "#3F8AA3" },
+  { top: "#E3EAF5", bottom: "#B5C4DC", base: "#5E7396" },
+];
+
+function tileStyle(index: number): CSSProperties {
+  const color = TILE_PALETTE[index % TILE_PALETTE.length];
+  return {
+    "--tile-top": color.top,
+    "--tile-bottom": color.bottom,
+    "--tile-base": color.base,
+  } as CSSProperties;
 }
 
 // Selection keys are namespaced so built-in and custom ids can't collide.
@@ -24,6 +44,7 @@ export default function PackSelection({ onStartGame }: PackSelectionProps) {
   const [customPacks, setCustomPacks] = useState<CustomPack[]>([]);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
     async function loadPacks() {
@@ -33,6 +54,7 @@ export default function PackSelection({ onStartGame }: PackSelectionProps) {
         setPacks(await response.json());
       } catch (error) {
         console.error("Failed to load packs:", error);
+        setLoadError(true);
       } finally {
         setLoading(false);
       }
@@ -82,120 +104,116 @@ export default function PackSelection({ onStartGame }: PackSelectionProps) {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="container flex items-center justify-center min-h-[300px]">
-        <div className="text-center opacity-60">
-          <p className="text-lg">Loading packs...</p>
-        </div>
-      </div>
-    );
-  }
+  const pickedCount = selectedKeys.length;
 
   return (
-    <div className="container home-screen">
-      <div className="start-poster card home-screen-poster my-6">
-        <div className="start-poster-pin start-poster-pin-left" aria-hidden="true" />
-        <div className="start-poster-pin start-poster-pin-right" aria-hidden="true" />
+    <div className="screen">
+      <SkyDecor />
 
-        <div className="text-center">
-          <div className="start-poster-kicker">The Great Aggie Card-off</div>
-          <Wordmark as="h1" className="start-poster-title" />
-          <p className="start-poster-subtitle">
-            your phone, one word, and a herd of terrible guesses.
-          </p>
-          <div className="start-poster-ribbon">Tap Start to enter fullscreen</div>
+      <header className="hero">
+        <span className="chip">Go Ags! · The Great Aggie Card-off</span>
+        <Wordmark as="h1" />
+        <p className="tagline">
+          Hold it to your forehead.
+          <br />
+          Moo-ve fast, guess faster.
+        </p>
+      </header>
+
+      <div className="hint-grid">
+        <div className="hint glass">
+          <span className="icon-tile icon-tile--gold"><ArrowsVertical size={18} strokeWidth={2.8} /></span>
+          <div><b>Swipe up/down</b><br /><span>Got it</span></div>
         </div>
-
-        <div className="start-poster-cards">
-          <div className="start-poster-card start-poster-card--left">
-            <div className="start-poster-card-icon">↕</div>
-            <div className="start-poster-card-label">Up / Down = Correct</div>
-          </div>
-          <div className="start-poster-card start-poster-card--right">
-            <div className="start-poster-card-icon">↔</div>
-            <div className="start-poster-card-label">Left / Right = Skip</div>
-          </div>
-        </div>
-
-        <div className="start-poster-pack-section">
-          <h2 className="start-poster-section-title">Choose Packs</h2>
-
-          <div className="space-y-2 mb-6">
-            {packs.map((pack) => {
-              const key = builtInKey(pack.id);
-              const selected = selectedKeys.includes(key);
-              return (
-                <button
-                  type="button"
-                  key={pack.id}
-                  onClick={() => toggleKey(key)}
-                  aria-pressed={selected}
-                  className={`pack-tile${selected ? " selected" : ""}`}
-                >
-                  <span className="font-medium">{pack.name}</span>
-                  {selected && <span className="float-right text-xs opacity-70 mt-0.5">✓ selected</span>}
-                </button>
-              );
-            })}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setIsEditorOpen((prev) => !prev)}
-            aria-expanded={isEditorOpen}
-            className={`pack-tile w-full text-left mb-4 ${isEditorOpen ? "selected" : ""}`}
-          >
-            <span className="font-medium">Create Custom Pack</span>
-            <span className="float-right text-xs opacity-70 mt-0.5">
-              {isEditorOpen ? "▴ open" : "▾ add your own"}
-            </span>
-          </button>
-
-          {isEditorOpen && <CustomPackEditor onSave={handleSaveCustomPack} />}
-
-          {customPacks.length > 0 && (
-            <div className="space-y-2 mb-6">
-              {customPacks.map((pack) => {
-                const key = customKey(pack.id);
-                const selected = selectedKeys.includes(key);
-                return (
-                  <div key={pack.id} className="flex gap-2">
-                    <button
-                      type="button"
-                      onClick={() => toggleKey(key)}
-                      aria-pressed={selected}
-                      className={`pack-tile flex-1${selected ? " selected" : ""}`}
-                    >
-                      <span className="font-medium">{pack.name}</span>
-                      <span className="float-right text-xs opacity-70 mt-0.5">{pack.items.length} items</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveCustomPack(pack.id)}
-                      className="button px-3"
-                      aria-label={`Remove ${pack.name}`}
-                    >
-                      Remove
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
-          <button
-            type="button"
-            onClick={handleStartGame}
-            disabled={selectedKeys.length === 0}
-            className={`button button-primary w-full py-3 text-base font-semibold ${
-              selectedKeys.length === 0 ? "opacity-40 cursor-not-allowed" : ""
-            }`}
-          >
-            {selectedKeys.length === 0 ? "Select a pack to start" : "Start Game →"}
-          </button>
+        <div className="hint glass">
+          <span className="icon-tile icon-tile--blue"><ArrowsHorizontal size={18} strokeWidth={2.8} /></span>
+          <div><b>Swipe sideways</b><br /><span>Skip it</span></div>
         </div>
       </div>
+
+      <section className="stack" aria-labelledby="packs-heading">
+        <div className="section-head">
+          <h2 id="packs-heading" className="section-title">Pick your packs</h2>
+          <span className="count-pill" aria-live="polite">{pickedCount} picked</span>
+        </div>
+
+        {loading && <p className="tagline">Loading packs…</p>}
+        {loadError && <p className="tagline">Couldn&apos;t load the packs. Refresh to try again.</p>}
+
+        <div className="pack-grid">
+          {packs.map((pack, index) => {
+            const key = builtInKey(pack.id);
+            return (
+              <button
+                type="button"
+                key={pack.id}
+                onClick={() => toggleKey(key)}
+                aria-pressed={selectedKeys.includes(key)}
+                className="pack-tile"
+                style={tileStyle(index)}
+              >
+                <span className="pack-tile__top">
+                  <span className="pack-tile__tag">Built-in</span>
+                  <span className="pack-tile__check"><CheckBadge /></span>
+                </span>
+                <span className="pack-tile__name">{pack.name}</span>
+              </button>
+            );
+          })}
+
+          {customPacks.map((pack, index) => {
+            const key = customKey(pack.id);
+            return (
+              <div key={pack.id} className="custom-pack-row">
+                <button
+                  type="button"
+                  onClick={() => toggleKey(key)}
+                  aria-pressed={selectedKeys.includes(key)}
+                  className="pack-tile"
+                  style={{ ...tileStyle(packs.length + index), width: "100%" }}
+                >
+                  <span className="pack-tile__top">
+                    <span className="pack-tile__tag">Yours</span>
+                    <span className="pack-tile__check"><CheckBadge /></span>
+                  </span>
+                  <span>
+                    <span className="pack-tile__name">{pack.name}</span>
+                    <br />
+                    <span className="pack-tile__meta">{pack.items.length} cards</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleRemoveCustomPack(pack.id)}
+                  className="custom-pack-row__remove"
+                  aria-label={`Remove ${pack.name}`}
+                >
+                  <Close size={14} strokeWidth={3} />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setIsEditorOpen((prev) => !prev)}
+          aria-expanded={isEditorOpen}
+          className="btn btn-dashed"
+        >
+          <Plus size={18} strokeWidth={3} />
+          Make an inside-joke pack
+        </button>
+
+        {isEditorOpen && <CustomPackEditor onSave={handleSaveCustomPack} />}
+      </section>
+
+      <div className="screen__spacer" />
+
+      <button type="button" onClick={handleStartGame} disabled={pickedCount === 0} className="btn btn-candy">
+        {pickedCount === 0 ? "Pick a pack to start" : "Let’s go, Ags!"}
+      </button>
+      <p className="footer-note">Made on the Quad, best played at the Silo</p>
     </div>
   );
 }
