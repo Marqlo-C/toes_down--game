@@ -79,9 +79,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .screen > * { position: relative; }
 .screen__spacer { flex-grow: 1; }
 /* Home packs everything into one phone screen. */
-.screen--home { gap: 14px; padding-top: 20px; }
+.screen--home { gap: 14px; padding-top: 16px; }
 .screen--home .hero { gap: 8px; }
-.screen--home .stack { gap: 10px; }
+.screen--home .stack { gap: 8px; }
+.screen--home .section-title { font-size: 1.3rem; }
 
 .sky {
   position: fixed;
@@ -428,7 +429,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 }
 .shelf::-webkit-scrollbar { display: none; }
 .shelf > * { flex: 0 0 auto; scroll-snap-align: start; }
-.shelf .pack-tile { width: 136px; min-height: 92px; padding: 10px 12px; border-radius: 20px; }
+.shelf .pack-tile { width: 136px; min-height: 86px; padding: 10px 12px; border-radius: 20px; }
+.shelf .pack-tile__tag { white-space: nowrap; }
 .shelf .pack-tile[aria-pressed="true"] {
   box-shadow: var(--candy-highlight), 0 6px 0 var(--tile-base), 0 0 0 3px #fff, 0 10px 16px rgba(0, 0, 0, 0.4);
 }
@@ -439,7 +441,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 
 .shelf-action {
   width: 104px;
-  min-height: 92px;
+  min-height: 86px;
   border-radius: 20px;
   border: 2px dashed rgba(255, 255, 255, 0.35);
   background: rgba(255, 255, 255, 0.04);
