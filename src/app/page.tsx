@@ -2,46 +2,59 @@
 
 import { useState } from "react";
 import Gameplay from "@/components/game/Gameplay";
-import PackSelection from "@/components/packs/PackSelection";
+import PackSelection, { type PackSelectionState } from "@/components/packs/PackSelection";
 import GameResults from "@/components/results/GameResults";
-import type { ScoreSummary } from "@/types/game";
+import type { GameScore } from "@/types/game";
 
 /** Length of a round, in seconds. */
 const ROUND_SECONDS = 60;
 
 type Screen = "selection" | "playing" | "results";
 
+const EMPTY_SCORE: GameScore = { correct: 0, skipped: 0, items: [] };
+
 export default function Home() {
   const [screen, setScreen] = useState<Screen>("selection");
+  const [packSelection, setPackSelection] = useState<PackSelectionState>({ selectedKeys: [], customPacks: [] });
   const [gameItems, setGameItems] = useState<string[]>([]);
-  const [score, setScore] = useState<ScoreSummary>({ correct: 0, skipped: 0 });
+  const [score, setScore] = useState<GameScore>(EMPTY_SCORE);
+  // Bumped for every round so <Gameplay> remounts with fresh state (and a fresh shuffle).
+  const [roundId, setRoundId] = useState(0);
 
-  const handleStartGame = (items: string[]) => {
+  const startRound = (items: string[]) => {
     setGameItems(items);
+    setRoundId((id) => id + 1);
     setScreen("playing");
   };
 
-  const handleGameFinish = (finalScore: ScoreSummary) => {
+  const handleGameFinish = (finalScore: GameScore) => {
     setScore(finalScore);
     setScreen("results");
   };
 
   return (
     <main>
-      {screen === "selection" && <PackSelection onStartGame={handleStartGame} />}
+      {screen === "selection" && (
+        <PackSelection value={packSelection} onChange={setPackSelection} onStartGame={startRound} />
+      )}
 
       {screen === "playing" && (
-          <Gameplay
-            gameItems={gameItems}
-            timeLimit={ROUND_SECONDS}
-            onFinish={handleGameFinish}
-            onCancel={() => setScreen("selection")}
-          />
-        )}
+        <Gameplay
+          key={roundId}
+          gameItems={gameItems}
+          timeLimit={ROUND_SECONDS}
+          onFinish={handleGameFinish}
+          onCancel={() => setScreen("selection")}
+        />
+      )}
 
       {screen === "results" && (
-          <GameResults score={score} onPlayAgain={() => setScreen("selection")} />
-        )}
+        <GameResults
+          score={score}
+          onRunItBack={() => startRound(gameItems)}
+          onChangePacks={() => setScreen("selection")}
+        />
+      )}
     </main>
   );
 }

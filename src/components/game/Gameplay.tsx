@@ -8,7 +8,7 @@ import { useFullscreen } from "@/hooks/useFullscreen";
 import { useGameSounds } from "@/hooks/useGameSounds";
 import { useGameState } from "@/hooks/useGameState";
 import { useSwipeControls } from "@/hooks/useSwipeControls";
-import type { ScoreSummary } from "@/types/game";
+import type { GameScore } from "@/types/game";
 
 const COUNTDOWN_SECONDS = 3;
 /** How long "CORRECT!" shows before the answer is recorded. */
@@ -18,7 +18,7 @@ const END_GAME_PROMPT = "End this game now? Your current score will be finalized
 interface GameplayProps {
   gameItems: string[];
   timeLimit: number;
-  onFinish: (score: ScoreSummary) => void;
+  onFinish: (score: GameScore) => void;
   onCancel: () => void;
 }
 
@@ -40,6 +40,7 @@ export default function Gameplay({ gameItems, timeLimit, onFinish, onCancel }: G
     gameState,
     timeLeft,
     currentItem,
+    cardNumber,
     score,
     actionInProgress,
     startGame,
@@ -103,7 +104,7 @@ export default function Gameplay({ gameItems, timeLimit, onFinish, onCancel }: G
   useEffect(() => {
     if (gameState === "finished") {
       exitFullscreen();
-      onFinish({ correct: score.correct, skipped: score.skipped });
+      onFinish(score);
     }
   }, [gameState, score, onFinish, exitFullscreen]);
 
@@ -111,11 +112,11 @@ export default function Gameplay({ gameItems, timeLimit, onFinish, onCancel }: G
     suppressNavigationHandlingRef.current = true;
     exitFullscreen();
     resetGame();
-    onFinish({ correct: score.correct, skipped: score.skipped });
+    onFinish(score);
     setTimeout(() => {
       suppressNavigationHandlingRef.current = false;
     }, 0);
-  }, [exitFullscreen, resetGame, onFinish, score.correct, score.skipped]);
+  }, [exitFullscreen, resetGame, onFinish, score]);
 
   const handleEndGame = useCallback(() => {
     if (window.confirm(END_GAME_PROMPT)) finalizeGame();
@@ -180,6 +181,7 @@ export default function Gameplay({ gameItems, timeLimit, onFinish, onCancel }: G
     return (
       <PlayingScreen
         word={currentItem}
+        cardNumber={cardNumber}
         score={score}
         timeLeft={timeLeft}
         timeLimit={timeLimit}

@@ -7,6 +7,8 @@ const DANGER_SECONDS = 10;
 
 interface PlayingScreenProps {
   word: string;
+  /** 1-based card position, shown as "Card 6". */
+  cardNumber: number;
   score: ScoreSummary;
   timeLeft: number;
   timeLimit: number;
@@ -40,6 +42,7 @@ function CardSpots() {
 /** Play area: bike-lane timer on top, word card in the middle, skip / got-it counters at the sides. */
 export default function PlayingScreen({
   word,
+  cardNumber,
   score,
   timeLeft,
   timeLimit,
@@ -88,6 +91,7 @@ export default function PlayingScreen({
       <div className="play__main">
         <div className={cardClass} aria-live="polite">
           <CardSpots />
+          <span className="word-card__label">Card {cardNumber}</span>
           <span className="word-card__word">{showCorrect ? "Got it!" : word}</span>
         </div>
 

@@ -8,7 +8,15 @@ import CustomPackEditor from "@/components/packs/CustomPackEditor";
 import { ArrowsHorizontal, ArrowsVertical, CheckBadge, Close, Plus } from "@/components/ui/Icons";
 import type { CustomPack, Pack } from "@/types/game";
 
+/** Picks and custom packs live in the parent so they survive between rounds. */
+export interface PackSelectionState {
+  selectedKeys: string[];
+  customPacks: CustomPack[];
+}
+
 interface PackSelectionProps {
+  value: PackSelectionState;
+  onChange: (update: (prev: PackSelectionState) => PackSelectionState) => void;
   onStartGame: (items: string[]) => void;
 }
 
@@ -38,10 +46,9 @@ function idsWithPrefix(keys: string[], prefix: string): string[] {
 }
 
 /** Home screen: branding, pack picker, custom packs and the start button. */
-export default function PackSelection({ onStartGame }: PackSelectionProps) {
+export default function PackSelection({ value, onChange, onStartGame }: PackSelectionProps) {
+  const { selectedKeys, customPacks } = value;
   const [packs, setPacks] = useState<Pack[]>([]);
-  const [selectedKeys, setSelectedKeys] = useState<string[]>([]);
-  const [customPacks, setCustomPacks] = useState<CustomPack[]>([]);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -63,19 +70,28 @@ export default function PackSelection({ onStartGame }: PackSelectionProps) {
   }, []);
 
   const toggleKey = (key: string) => {
-    setSelectedKeys((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]));
+    onChange((prev) => ({
+      ...prev,
+      selectedKeys: prev.selectedKeys.includes(key)
+        ? prev.selectedKeys.filter((k) => k !== key)
+        : [...prev.selectedKeys, key],
+    }));
   };
 
   const handleSaveCustomPack = (name: string, items: string[]) => {
     const id = `custom-${Date.now()}`;
-    setCustomPacks((prev) => [...prev, { id, name, items }]);
-    setSelectedKeys((prev) => [...prev, customKey(id)]);
+    onChange((prev) => ({
+      customPacks: [...prev.customPacks, { id, name, items }],
+      selectedKeys: [...prev.selectedKeys, customKey(id)],
+    }));
     setIsEditorOpen(false);
   };
 
   const handleRemoveCustomPack = (id: string) => {
-    setCustomPacks((prev) => prev.filter((pack) => pack.id !== id));
-    setSelectedKeys((prev) => prev.filter((key) => key !== customKey(id)));
+    onChange((prev) => ({
+      customPacks: prev.customPacks.filter((pack) => pack.id !== id),
+      selectedKeys: prev.selectedKeys.filter((key) => key !== customKey(id)),
+    }));
   };
 
   const handleStartGame = async () => {

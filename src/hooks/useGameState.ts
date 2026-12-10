@@ -90,6 +90,8 @@ export function useGameState(timeLimit: number) {
     gameState,
     timeLeft,
     currentItem: items[itemIndex] ?? "",
+    /** 1-based position of the current card in the round. */
+    cardNumber: itemIndex + 1,
     score,
     actionInProgress,
     resetGame,

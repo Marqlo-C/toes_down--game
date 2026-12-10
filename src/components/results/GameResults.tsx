@@ -1,15 +1,17 @@
 "use client";
 
 import SkyDecor from "@/components/brand/SkyDecor";
-import type { ScoreSummary } from "@/types/game";
+import type { GameScore } from "@/types/game";
 
 interface GameResultsProps {
-  score: ScoreSummary;
-  onPlayAgain: () => void;
+  score: GameScore;
+  /** Replay with the same words, reshuffled. */
+  onRunItBack: () => void;
+  onChangePacks: () => void;
 }
 
-/** End-of-round score card. */
-export default function GameResults({ score, onPlayAgain }: GameResultsProps) {
+/** End-of-round score card plus a recap of every word that came up. */
+export default function GameResults({ score, onRunItBack, onChangePacks }: GameResultsProps) {
   const total = score.correct + score.skipped;
   const accuracy = total > 0 ? Math.round((score.correct / total) * 100) : 0;
 
@@ -39,11 +41,38 @@ export default function GameResults({ score, onPlayAgain }: GameResultsProps) {
         </div>
       </section>
 
+      <section className="stack stack--tight" aria-labelledby="recap-heading">
+        <h2 id="recap-heading" className="section-title" style={{ fontSize: "1.375rem" }}>
+          Word recap
+        </h2>
+        {score.items.length === 0 ? (
+          <div className="recap">
+            <p className="recap__empty">No cards answered this round.</p>
+          </div>
+        ) : (
+          <ol className="recap recap--scroll">
+            {score.items.map((item, index) => (
+              <li key={`${index}-${item.text}`} className="recap__row">
+                <span>{item.text}</span>
+                <span className={item.status === "correct" ? "tag tag--got" : "tag tag--skip"}>
+                  {item.status === "correct" ? "Got it" : "Skipped"}
+                </span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+
       <div className="screen__spacer" />
 
-      <button type="button" onClick={onPlayAgain} className="btn btn-candy btn-candy--white">
-        Play again
-      </button>
+      <div className="stack stack--tight">
+        <button type="button" onClick={onRunItBack} className="btn btn-candy btn-candy--white">
+          Run it back
+        </button>
+        <button type="button" onClick={onChangePacks} className="btn btn-text">
+          Change packs
+        </button>
+      </div>
     </div>
   );
 }
