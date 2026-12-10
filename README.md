@@ -2,7 +2,7 @@
 
 A free, mobile-first **Heads Up–style party game** built for UC Davis Aggies — hold your phone to your forehead, let your friends shout clues, and swipe your way to Gunrock.
 
-[![Play in Browser](https://img.shields.io/badge/Play_Now-toesdown.vercel.app-FFBF00?style=for-the-badge&logo=vercel&logoColor=022851)](https://toesdown.vercel.app)
+[![Play in Browser](https://img.shields.io/badge/Play_Now-toesdown.marqlott.dev-FFBF00?style=for-the-badge&logo=vercel&logoColor=022851)](https://toesdown.marqlott.dev)
 [![Download for Android](https://img.shields.io/badge/Download_for_Android-APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Marqlo-C/toes_down--game/releases/latest)
 
 No accounts, no ads, no tracking — works right in your browser or installed fullscreen on your phone.
@@ -26,8 +26,8 @@ Pausing freezes the clock; ending a round early still keeps your score.
 | Platform | How to get it |
 |---|---|
 | **Android (APK)** | Click **Download for Android** above, download the `.apk` from the latest release, and open it to install. Game updates and new packs load automatically. |
-| **iPhone (Home Screen)** | Open [toesdown.vercel.app](https://toesdown.vercel.app) in **Safari or Chrome**, tap **`+ Install`** at the top (or **Share → Add to Home Screen**), and launch it fullscreen. |
-| **Desktop / Any Browser** | Open [toesdown.vercel.app](https://toesdown.vercel.app) and play immediately with arrow keys. |
+| **iPhone (Home Screen)** | Open [toesdown.marqlott.dev](https://toesdown.marqlott.dev) in **Safari or Chrome**, tap **`+ Install`** at the top (or **Share → Add to Home Screen**), and launch it fullscreen. |
+| **Desktop / Any Browser** | Open [toesdown.marqlott.dev](https://toesdown.marqlott.dev) and play immediately with arrow keys. |
 
 ## Screenshots
 
@@ -65,7 +65,7 @@ Pausing freezes the clock; ending a round early still keeps your score.
 
 - **Android sideloading:** Installing the `.apk` from GitHub Releases prompts Android's standard *"Allow installing unknown apps"* permission once.
 - **iPhone fullscreen:** iOS doesn't support a 1-click web install button or the browser Fullscreen API, so adding to your Home Screen via Safari/Chrome is the way to get fullscreen play.
-- **Custom packs & privacy:** Custom packs live locally on your device (`localStorage`) and are never uploaded to a server. Full details at [toesdown.vercel.app/privacy](https://toesdown.vercel.app/privacy).
+- **Custom packs & privacy:** Custom packs live locally on your device (`localStorage`) and are never uploaded to a server. Full details at [toesdown.marqlott.dev/privacy](https://toesdown.marqlott.dev/privacy).
 - **Internet connection:** Built-in word packs load from the web; if you lose signal, you'll see a clean offline screen instead of a broken page.
 
 ## Contributing & Credits

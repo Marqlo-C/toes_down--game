@@ -1,6 +1,6 @@
 {
   "packageId": "app.vercel.toesdown.twa",
-  "host": "toesdown.vercel.app",
+  "host": "toesdown.marqlott.dev",
   "name": "Toes Down",
   "launcherName": "Toes Down",
   "display": "standalone",
@@ -13,18 +13,18 @@
   "backgroundColor": "#011B38",
   "enableNotifications": true,
   "startUrl": "/",
-  "iconUrl": "https://toesdown.vercel.app/icons/icon-512.png",
-  "maskableIconUrl": "https://toesdown.vercel.app/icons/icon-maskable-512.png",
+  "iconUrl": "https://toesdown.marqlott.dev/icons/icon-512.png",
+  "maskableIconUrl": "https://toesdown.marqlott.dev/icons/icon-maskable-512.png",
   "splashScreenFadeOutDuration": 300,
   "signingKey": {
     "path": "/Users/marqlott/Desktop/Projects/toes_down--game/android/android.keystore",
     "alias": "android"
   },
-  "appVersionName": "1",
-  "appVersionCode": 1,
+  "appVersionName": "1.0.1",
+  "appVersionCode": 2,
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
-  "webManifestUrl": "https://toesdown.vercel.app/manifest.webmanifest",
+  "webManifestUrl": "https://toesdown.marqlott.dev/manifest.webmanifest",
   "fallbackType": "customtabs",
   "features": {},
   "alphaDependencies": {
@@ -33,7 +33,7 @@
   "enableSiteSettingsShortcut": true,
   "isChromeOSOnly": false,
   "isMetaQuest": false,
-  "fullScopeUrl": "https://toesdown.vercel.app/",
+  "fullScopeUrl": "https://toesdown.marqlott.dev/",
   "minSdkVersion": 24,
   "orientation": "default",
   "fingerprints": [],
@@ -43,5 +43,5 @@
   "fileHandlers": [],
   "launchHandlerClientMode": "",
   "displayOverride": [],
-  "appVersion": "1"
+  "appVersion": "1.0.1"
 }

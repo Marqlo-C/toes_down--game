@@ -103,6 +103,6 @@ Validated in [src/lib/customPacks.ts](src/lib/customPacks.ts):
 
 ## Deployment & Android TWA
 
-- **Web (Vercel):** Merging to `main` redeploys [toesdown.vercel.app](https://toesdown.vercel.app) automatically. Both the Android TWA and iPhone Home Screen installations pick up web updates without reinstalling.
+- **Web (Vercel):** Merging to `main` redeploys [toesdown.marqlott.dev](https://toesdown.marqlott.dev) automatically. Both the Android TWA and iPhone Home Screen installations pick up web updates without reinstalling.
 - **Android APK / AAB:** Built from `android/` using [Bubblewrap](https://github.com/GoogleChromeLabs/bubblewrap) (`bubblewrap build`). Signing keystores (`*.keystore`, `*.jks`) and compiled binaries (`*.apk`, `*.aab`) are gitignored — distribute APKs via **GitHub Releases** and upload `.aab` bundles to Google Play Console.
 - **Digital Asset Links:** [public/.well-known/assetlinks.json](public/.well-known/assetlinks.json) proves domain ownership so Android launches the TWA fullscreen without a Chrome URL bar. When publishing via Google Play App Signing, include Google Play's App Signing SHA-256 alongside your upload key fingerprint.
