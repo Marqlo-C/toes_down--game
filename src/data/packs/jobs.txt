@@ -1,0 +1,40 @@
+Firefighter
+Teacher
+Doctor
+Nurse
+Veterinarian
+Chef
+Pilot
+Astronaut
+Lifeguard
+Barista
+Farmer
+Mail carrier
+Police officer
+Dentist
+Plumber
+Electrician
+Mechanic
+Librarian
+Photographer
+Software engineer
+Architect
+Scientist
+Professor
+Teaching assistant
+Bus driver
+Bike mechanic
+Lawyer
+Judge
+Zookeeper
+Magician
+Clown
+DJ
+Personal trainer
+Tour guide
+Dog walker
+Waiter
+Hairstylist
+Florist
+Construction worker
+News anchor

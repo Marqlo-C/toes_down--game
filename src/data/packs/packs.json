@@ -1,6 +1,15 @@
 {
+  "uc-davis-trivia": { "tag": "Aggie only", "color": "gold" },
+  "campus-landmarks": { "tag": "Campus", "color": "blue" },
+  "only-in-davis": { "tag": "Townie", "color": "cream" },
   "animals": { "tag": "Moo", "color": "cream" },
   "movies-and-shows": { "tag": "Popcorn", "color": "blue" },
-  "uc-davis-trivia": { "tag": "Aggie only", "color": "gold" },
-  "sports": { "tag": "Go Ags", "color": "slate" }
+  "sports": { "tag": "Go Ags", "color": "slate" },
+  "act-it-out": { "tag": "Charades", "color": "gold" },
+  "food-and-drink": { "tag": "Munchies", "color": "cream" },
+  "around-the-world": { "tag": "Passport", "color": "blue" },
+  "famous-faces": { "tag": "Celebs", "color": "slate" },
+  "music": { "tag": "Bangers", "color": "gold" },
+  "characters": { "tag": "Cartoons", "color": "blue" },
+  "jobs": { "tag": "9 to 5", "color": "slate" }
 }

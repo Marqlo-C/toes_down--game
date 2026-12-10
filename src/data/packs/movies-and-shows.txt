@@ -7,8 +7,6 @@ Breaking Bad
 Friends
 The Office
 Stranger Things
-Marvel
-DC Comics
 The Matrix
 Jurassic Park
 Pirates of the Caribbean
@@ -18,3 +16,29 @@ The Simpsons
 Avatar
 Black Mirror
 The Mandalorian
+Frozen
+Toy Story
+Finding Nemo
+Shrek
+The Lion King
+Titanic
+Jaws
+Spider-Man
+Batman
+Barbie
+Oppenheimer
+Squid Game
+Wednesday
+The Last of Us
+Grey's Anatomy
+SpongeBob SquarePants
+Avatar: The Last Airbender
+Ghostbusters
+Mean Girls
+High School Musical
+Top Gun
+Spirited Away
+Encanto
+Moana
+The Bear
+Ted Lasso

@@ -37,12 +37,15 @@ A mobile-first "Heads Up"-style party game with fullscreen swipe controls, built
 
 ## Word Packs
 
-- **Animals** — common animals
-- **Movies and Shows** — film and TV titles
-- **UC Davis Trivia** — campus and Aggie-themed prompts
-- **Sports** — sports and athletic activities
+**UC Davis** (Aggie-made)
+- **UC Davis Trivia** — traditions and student life: Picnic Day, the Doxie Derby, Pajamarino, the CoHo, Eggheads
+- **Campus Landmarks** — the Death Star, the Silo, Shields Library, Mondavi Center, the Domes
+- **Only in Davis** — the town: Farmers Market, the Toad Tunnel, bike-only traffic lights, the Causeway bats
 
-Custom packs are added at runtime from the home screen and merged with selected built-in packs for each game.
+**Classics** (Heads Up–style starters)
+- **Animals**, **Movies and Shows**, **Sports**, **Act It Out**, **Food and Drink**, **Around the World**, **Famous Faces**, **Music**, **Characters**, **Jobs**
+
+Custom packs are added from the home screen and merged with selected built-in packs for each game.
 
 ## Controls
 
