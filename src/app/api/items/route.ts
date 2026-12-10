@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isKnownPackId, readPackItems } from "@/lib/packs";
+import { isKnownPackId, readPackCards } from "@/lib/packs";
 
-/** POST /api/items  body: `{ packs: string[] }` (pack ids) → `string[]` of prompts */
+/** POST /api/items  body: `{ packs: string[] }` (pack ids) → `Card[]` */
 export async function POST(req: NextRequest) {
   let body: unknown;
   try {
@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    return NextResponse.json(packs.flatMap(readPackItems));
+    return NextResponse.json(packs.flatMap(readPackCards));
   } catch (error) {
     console.error("Error reading pack items:", error);
     return NextResponse.json({ error: "Failed to fetch items" }, { status: 500 });

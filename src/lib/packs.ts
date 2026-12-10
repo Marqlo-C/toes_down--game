@@ -1,30 +1,64 @@
 // Server-only: reads word packs from disk. Import from API routes, never from client components.
 import fs from "node:fs";
 import path from "node:path";
-import type { Pack } from "@/types/game";
+import type { Card, Pack, PackColor } from "@/types/game";
 import { toTitleCase } from "@/lib/text";
 
 const PACKS_DIR = path.join(process.cwd(), "src", "data", "packs");
 
-/** Packs listed here appear first, in this order. Any other pack follows alphabetically. */
-const FEATURED_ORDER = ["animals", "movies-and-shows", "uc-davis-trivia", "sports"];
+/**
+ * Optional per-pack settings: tile tag and color. Packs listed here also appear
+ * first, in this file's order; any other pack follows alphabetically.
+ */
+const SETTINGS_FILE = path.join(PACKS_DIR, "packs.json");
 
 /** Pack ids are kebab-case file names. Anything else is ignored, which also blocks path tricks like `../`. */
 const PACK_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-function orderOf(id: string): number {
-  const index = FEATURED_ORDER.indexOf(id);
-  return index === -1 ? FEATURED_ORDER.length : index;
+const PACK_COLORS: readonly PackColor[] = ["gold", "cream", "blue", "slate"];
+
+interface PackSettings {
+  tag?: string;
+  color?: PackColor;
+}
+
+function readSettings(): Record<string, PackSettings> {
+  try {
+    const raw: unknown = JSON.parse(fs.readFileSync(SETTINGS_FILE, "utf8"));
+    if (!raw || typeof raw !== "object") return {};
+    const settings: Record<string, PackSettings> = {};
+    for (const [id, value] of Object.entries(raw as Record<string, unknown>)) {
+      const entry = (value ?? {}) as { tag?: unknown; color?: unknown };
+      settings[id] = {
+        tag: typeof entry.tag === "string" ? entry.tag : undefined,
+        color: PACK_COLORS.includes(entry.color as PackColor) ? (entry.color as PackColor) : undefined,
+      };
+    }
+    return settings;
+  } catch {
+    return {}; // Missing or malformed settings just means plain tiles.
+  }
 }
 
 export function listPacks(): Pack[] {
+  const settings = readSettings();
+  const featured = Object.keys(settings);
+  const orderOf = (id: string) => {
+    const index = featured.indexOf(id);
+    return index === -1 ? featured.length : index;
+  };
+
   return fs
     .readdirSync(PACKS_DIR)
     .filter((fileName) => fileName.endsWith(".txt"))
     .map((fileName) => fileName.slice(0, -".txt".length))
     .filter((id) => PACK_ID_PATTERN.test(id))
     .sort((a, b) => orderOf(a) - orderOf(b) || a.localeCompare(b))
-    .map((id) => ({ id, name: toTitleCase(id.replace(/-/g, " ")) }));
+    .map((id) => ({
+      id,
+      name: toTitleCase(id.replace(/-/g, " ")),
+      ...settings[id],
+    }));
 }
 
 /** True only for ids of packs that actually exist on disk. */
@@ -39,4 +73,10 @@ export function readPackItems(id: string): string[] {
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter(Boolean);
+}
+
+/** The pack's prompts as cards labelled with its display name. */
+export function readPackCards(id: string): Card[] {
+  const name = toTitleCase(id.replace(/-/g, " "));
+  return readPackItems(id).map((text) => ({ text, pack: name }));
 }

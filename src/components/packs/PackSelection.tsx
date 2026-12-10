@@ -6,7 +6,7 @@ import SkyDecor from "@/components/brand/SkyDecor";
 import Wordmark from "@/components/brand/Wordmark";
 import CustomPackEditor from "@/components/packs/CustomPackEditor";
 import { ArrowsHorizontal, ArrowsVertical, CheckBadge, Close, Plus } from "@/components/ui/Icons";
-import type { CustomPack, Pack } from "@/types/game";
+import type { Card, CustomPack, Pack, PackColor } from "@/types/game";
 
 /** Picks and custom packs live in the parent so they survive between rounds. */
 export interface PackSelectionState {
@@ -17,23 +17,24 @@ export interface PackSelectionState {
 interface PackSelectionProps {
   value: PackSelectionState;
   onChange: (update: (prev: PackSelectionState) => PackSelectionState) => void;
-  onStartGame: (items: string[]) => void;
+  onStartGame: (cards: Card[]) => void;
 }
 
-/** Candy colors cycled across tiles: gold, cream, Rec Pool blue, slate. */
-const TILE_PALETTE = [
-  { top: "#FFDA6B", bottom: "#FFB300", base: "#B37A00" },
-  { top: "#FFFBEF", bottom: "#F3E4BC", base: "#B8A26C" },
-  { top: "#D7F3FB", bottom: "#93D9EE", base: "#3F8AA3" },
-  { top: "#E3EAF5", bottom: "#B5C4DC", base: "#5E7396" },
-];
+/** Candy tile colors. Built-in packs pick one in `src/data/packs/packs.json`. */
+const PACK_COLORS: Record<PackColor, { top: string; bottom: string; base: string }> = {
+  gold: { top: "#FFDA6B", bottom: "#FFB300", base: "#B37A00" },
+  cream: { top: "#FFFBEF", bottom: "#F3E4BC", base: "#B8A26C" },
+  blue: { top: "#D7F3FB", bottom: "#93D9EE", base: "#3F8AA3" },
+  slate: { top: "#E3EAF5", bottom: "#B5C4DC", base: "#5E7396" },
+};
+const COLOR_CYCLE: PackColor[] = ["gold", "cream", "blue", "slate"];
 
-function tileStyle(index: number): CSSProperties {
-  const color = TILE_PALETTE[index % TILE_PALETTE.length];
+function tileStyle(color: PackColor | undefined, fallbackIndex: number): CSSProperties {
+  const palette = PACK_COLORS[color ?? COLOR_CYCLE[fallbackIndex % COLOR_CYCLE.length]];
   return {
-    "--tile-top": color.top,
-    "--tile-bottom": color.bottom,
-    "--tile-base": color.base,
+    "--tile-top": palette.top,
+    "--tile-bottom": palette.bottom,
+    "--tile-base": palette.base,
   } as CSSProperties;
 }
 
@@ -99,11 +100,12 @@ export default function PackSelection({ value, onChange, onStartGame }: PackSele
 
     try {
       const builtInIds = idsWithPrefix(selectedKeys, "builtin:");
-      const customItems = idsWithPrefix(selectedKeys, "custom:").flatMap(
-        (id) => customPacks.find((pack) => pack.id === id)?.items ?? []
-      );
+      const customCards: Card[] = idsWithPrefix(selectedKeys, "custom:").flatMap((id) => {
+        const pack = customPacks.find((p) => p.id === id);
+        return pack ? pack.items.map((text) => ({ text, pack: pack.name })) : [];
+      });
 
-      let builtInItems: string[] = [];
+      let builtInCards: Card[] = [];
       if (builtInIds.length > 0) {
         const response = await fetch("/api/items", {
           method: "POST",
@@ -111,10 +113,10 @@ export default function PackSelection({ value, onChange, onStartGame }: PackSele
           body: JSON.stringify({ packs: builtInIds }),
         });
         if (!response.ok) throw new Error("Failed to fetch built-in pack items");
-        builtInItems = await response.json();
+        builtInCards = await response.json();
       }
 
-      onStartGame([...builtInItems, ...customItems].filter(Boolean));
+      onStartGame([...builtInCards, ...customCards].filter((card) => card.text));
     } catch (error) {
       console.error("Failed to load game items:", error);
     }
@@ -166,10 +168,10 @@ export default function PackSelection({ value, onChange, onStartGame }: PackSele
                 onClick={() => toggleKey(key)}
                 aria-pressed={selectedKeys.includes(key)}
                 className="pack-tile"
-                style={tileStyle(index)}
+                style={tileStyle(pack.color, index)}
               >
                 <span className="pack-tile__top">
-                  <span className="pack-tile__tag">Built-in</span>
+                  {pack.tag ? <span className="pack-tile__tag">{pack.tag}</span> : <span />}
                   <span className="pack-tile__check"><CheckBadge /></span>
                 </span>
                 <span className="pack-tile__name">{pack.name}</span>
@@ -186,7 +188,7 @@ export default function PackSelection({ value, onChange, onStartGame }: PackSele
                   onClick={() => toggleKey(key)}
                   aria-pressed={selectedKeys.includes(key)}
                   className="pack-tile"
-                  style={{ ...tileStyle(packs.length + index), width: "100%" }}
+                  style={{ ...tileStyle(undefined, packs.length + index), width: "100%" }}
                 >
                   <span className="pack-tile__top">
                     <span className="pack-tile__tag">Yours</span>

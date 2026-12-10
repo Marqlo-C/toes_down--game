@@ -9,7 +9,7 @@ import { useFullscreen } from "@/hooks/useFullscreen";
 import { useGameSounds } from "@/hooks/useGameSounds";
 import { useGameState } from "@/hooks/useGameState";
 import { useSwipeControls } from "@/hooks/useSwipeControls";
-import type { GameScore } from "@/types/game";
+import type { Card, GameScore } from "@/types/game";
 
 const COUNTDOWN_SECONDS = 3;
 /** How long "Got it!" shows before the answer is recorded. */
@@ -18,7 +18,7 @@ const CORRECT_FLASH_MS = 500;
 const HISTORY_TRAP = { toesDownGame: true };
 
 interface GameplayProps {
-  gameItems: string[];
+  gameItems: Card[];
   timeLimit: number;
   onFinish: (score: GameScore) => void;
   onCancel: () => void;
@@ -46,7 +46,7 @@ export default function Gameplay({ gameItems, timeLimit, onFinish, onCancel }: G
   const {
     gameState,
     timeLeft,
-    currentItem,
+    currentCard,
     cardNumber,
     score,
     actionInProgress,
@@ -179,7 +179,8 @@ export default function Gameplay({ gameItems, timeLimit, onFinish, onCancel }: G
     return (
       <>
         <PlayingScreen
-          word={currentItem}
+          word={currentCard?.text ?? ""}
+          packName={currentCard?.pack ?? ""}
           cardNumber={cardNumber}
           score={score}
           timeLeft={timeLeft}
@@ -188,7 +189,7 @@ export default function Gameplay({ gameItems, timeLimit, onFinish, onCancel }: G
           dimmed={actionInProgress}
           showFullscreenPrompt={fullscreenSupported && !isFullscreen && !paused}
           onGoFullscreen={enterFullscreen}
-          onEndGame={pause}
+          onPause={pause}
           {...swipeHandlers}
         />
         {paused && (

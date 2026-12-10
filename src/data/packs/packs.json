@@ -1,0 +1,6 @@
+{
+  "animals": { "tag": "Moo", "color": "cream" },
+  "movies-and-shows": { "tag": "Popcorn", "color": "blue" },
+  "uc-davis-trivia": { "tag": "Aggie only", "color": "gold" },
+  "sports": { "tag": "Go Ags", "color": "slate" }
+}

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { shuffle } from "@/lib/shuffle";
-import type { AnswerStatus, GameScore, GameState } from "@/types/game";
+import type { AnswerStatus, Card, GameScore, GameState } from "@/types/game";
 
 /** Minimum time between answers, and how long feedback shows before the next card. */
 const ANSWER_COOLDOWN_MS = 800;
@@ -14,7 +14,7 @@ const EMPTY_SCORE: GameScore = { correct: 0, skipped: 0, items: [] };
 export function useGameState(timeLimit: number) {
   const [gameState, setGameState] = useState<GameState>("selecting");
   const [timeLeft, setTimeLeft] = useState(timeLimit);
-  const [items, setItems] = useState<string[]>([]);
+  const [items, setItems] = useState<Card[]>([]);
   const [itemIndex, setItemIndex] = useState(0);
   const [score, setScore] = useState<GameScore>(EMPTY_SCORE);
   const [actionInProgress, setActionInProgress] = useState(false);
@@ -31,7 +31,7 @@ export function useGameState(timeLimit: number) {
     setScore(EMPTY_SCORE);
   }, [timeLimit]);
 
-  const startGame = useCallback((newItems: string[]) => {
+  const startGame = useCallback((newItems: Card[]) => {
     if (newItems.length === 0) return;
     setItems(shuffle(newItems));
     setGameState("ready");
@@ -50,7 +50,7 @@ export function useGameState(timeLimit: number) {
       if (now - lastAnswerAt < ANSWER_COOLDOWN_MS) return;
       setLastAnswerAt(now);
 
-      const answered = { text: items[itemIndex], status };
+      const answered = { text: items[itemIndex]?.text ?? "", status };
       setScore((prev) => ({
         correct: prev.correct + (status === "correct" ? 1 : 0),
         skipped: prev.skipped + (status === "skipped" ? 1 : 0),
@@ -96,7 +96,7 @@ export function useGameState(timeLimit: number) {
   return {
     gameState,
     timeLeft,
-    currentItem: items[itemIndex] ?? "",
+    currentCard: items[itemIndex] as Card | undefined,
     /** 1-based position of the current card in the round. */
     cardNumber: itemIndex + 1,
     score,

@@ -1,5 +1,5 @@
 import type { TouchEvent } from "react";
-import { ArrowsHorizontal, ArrowsVertical, Bike, Expand } from "@/components/ui/Icons";
+import { ArrowsHorizontal, ArrowsVertical, Bike, Expand, Pause } from "@/components/ui/Icons";
 import type { ScoreSummary } from "@/types/game";
 
 /** Below this many seconds the lane turns Unitrans red. */
@@ -7,6 +7,8 @@ const DANGER_SECONDS = 10;
 
 interface PlayingScreenProps {
   word: string;
+  /** Name of the pack this card came from. */
+  packName: string;
   /** 1-based card position, shown as "Card 6". */
   cardNumber: number;
   score: ScoreSummary;
@@ -19,7 +21,7 @@ interface PlayingScreenProps {
   /** Show the "Go fullscreen" pill (only where the browser supports it). */
   showFullscreenPrompt: boolean;
   onGoFullscreen: () => void;
-  onEndGame: () => void;
+  onPause: () => void;
   onTouchStart: (e: TouchEvent<HTMLElement>) => void;
   onTouchEnd: (e: TouchEvent<HTMLElement>) => void;
 }
@@ -43,6 +45,7 @@ function CardSpots() {
 /** Play area: bike-lane timer on top, word card in the middle, skip / got-it counters at the sides. */
 export default function PlayingScreen({
   word,
+  packName,
   cardNumber,
   score,
   timeLeft,
@@ -51,7 +54,7 @@ export default function PlayingScreen({
   dimmed,
   showFullscreenPrompt,
   onGoFullscreen,
-  onEndGame,
+  onPause,
   onTouchStart,
   onTouchEnd,
 }: PlayingScreenProps) {
@@ -65,6 +68,7 @@ export default function PlayingScreen({
   return (
     <div className="play" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <div className="play__top">
+        {packName && <span className="chip chip--gold play__pack">{packName}</span>}
         <div
           className="lane"
           role="progressbar"
@@ -78,8 +82,8 @@ export default function PlayingScreen({
           </div>
         </div>
         <span className="clock">{formatClock(timeLeft)}</span>
-        <button type="button" onClick={onEndGame} className="btn btn-glass" style={{ width: "auto", height: 44 }}>
-          End
+        <button type="button" onClick={onPause} className="icon-button glass" aria-label="Pause">
+          <Pause size={18} strokeWidth={2.8} />
         </button>
       </div>
 
