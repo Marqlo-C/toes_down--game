@@ -7,7 +7,7 @@ import { toTitleCase } from "@/lib/text";
 const PACKS_DIR = path.join(process.cwd(), "src", "data", "packs");
 
 /**
- * Optional per-pack settings: tile tag and color. Packs listed here also appear
+ * Optional per-pack settings: tile tag, color and home-screen section. Packs listed here also appear
  * first, in this file's order; any other pack follows alphabetically.
  */
 const SETTINGS_FILE = path.join(PACKS_DIR, "packs.json");
@@ -20,6 +20,7 @@ const PACK_COLORS: readonly PackColor[] = ["gold", "cream", "blue", "slate"];
 interface PackSettings {
   tag?: string;
   color?: PackColor;
+  group?: string;
 }
 
 function readSettings(): Record<string, PackSettings> {
@@ -28,9 +29,10 @@ function readSettings(): Record<string, PackSettings> {
     if (!raw || typeof raw !== "object") return {};
     const settings: Record<string, PackSettings> = {};
     for (const [id, value] of Object.entries(raw as Record<string, unknown>)) {
-      const entry = (value ?? {}) as { tag?: unknown; color?: unknown };
+      const entry = (value ?? {}) as { tag?: unknown; color?: unknown; group?: unknown };
       settings[id] = {
         tag: typeof entry.tag === "string" ? entry.tag : undefined,
+        group: typeof entry.group === "string" ? entry.group : undefined,
         color: PACK_COLORS.includes(entry.color as PackColor) ? (entry.color as PackColor) : undefined,
       };
     }

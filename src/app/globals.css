@@ -347,6 +347,26 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 }
 .pack-tile__meta { font-size: 0.75rem; font-weight: 800; opacity: 0.7; }
 
+.pack-section { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; }
+.pack-section__title {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Start button pinned to the bottom of the home screen, over a fade. */
+.start-dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin: 0 -20px -24px;
+  padding: 28px 20px max(20px, env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(1, 27, 56, 0) 0%, rgba(1, 27, 56, 0.92) 45%, var(--aggie-blue-deep) 100%);
+}
+
 .custom-pack-row { position: relative; }
 .custom-pack-row__options {
   position: absolute;

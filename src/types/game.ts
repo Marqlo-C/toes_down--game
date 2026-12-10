@@ -35,6 +35,8 @@ export interface Pack {
   name: string;
   /** Short label on the tile, e.g. `Aggie only`. */
   tag?: string;
+  /** Home-screen section, e.g. `UC Davis` or `Classics`. */
+  group?: string;
   color?: PackColor;
 }
 

@@ -132,6 +132,15 @@ export default function PackSelection({ value, onChange, onStartGame }: PackSele
 
   const actionsPack = customPacks.find((pack) => pack.id === actionsPackId) ?? null;
 
+  // Built-in packs grouped into home-screen sections, keeping the API's order.
+  const packGroups: { name: string; packs: Pack[] }[] = [];
+  for (const pack of packs) {
+    const name = pack.group ?? "More packs";
+    const group = packGroups.find((g) => g.name === name);
+    if (group) group.packs.push(pack);
+    else packGroups.push({ name, packs: [pack] });
+  }
+
   const handleStartGame = async () => {
     if (selectedKeys.length === 0) return;
 
@@ -195,85 +204,97 @@ export default function PackSelection({ value, onChange, onStartGame }: PackSele
         {loading && <p className="tagline">Loading packs…</p>}
         {loadError && <p className="tagline">Couldn&apos;t load the packs. Refresh to try again.</p>}
 
-        <div className="pack-grid">
-          {packs.map((pack, index) => {
-            const key = builtInKey(pack.id);
-            return (
-              <button
-                type="button"
-                key={pack.id}
-                onClick={() => toggleKey(key)}
-                aria-pressed={selectedKeys.includes(key)}
-                className="pack-tile"
-                style={tileStyle(pack.color, index)}
-              >
-                <span className="pack-tile__top">
-                  {pack.tag ? <span className="pack-tile__tag">{pack.tag}</span> : <span />}
-                  <span className="pack-tile__check"><CheckBadge /></span>
-                </span>
-                <span className="pack-tile__name">{pack.name}</span>
-              </button>
-            );
-          })}
-
-          {customPacks.map((pack, index) => {
-            const key = customKey(pack.id);
-            return (
-              <div key={pack.id} className="custom-pack-row">
-                <button
-                  type="button"
-                  onClick={() => toggleKey(key)}
-                  aria-pressed={selectedKeys.includes(key)}
-                  className="pack-tile"
-                  style={{ ...tileStyle(undefined, packs.length + index), width: "100%" }}
-                >
-                  <span className="pack-tile__top">
-                    <span className="pack-tile__tag">Yours</span>
-                    <span className="pack-tile__check"><CheckBadge /></span>
-                  </span>
-                  <span>
+        {packGroups.map((group) => (
+          <div key={group.name} className="pack-section">
+            <h3 className="pack-section__title">{group.name}</h3>
+            <div className="pack-grid">
+              {group.packs.map((pack, index) => {
+                const key = builtInKey(pack.id);
+                return (
+                  <button
+                    type="button"
+                    key={pack.id}
+                    onClick={() => toggleKey(key)}
+                    aria-pressed={selectedKeys.includes(key)}
+                    className="pack-tile"
+                    style={tileStyle(pack.color, index)}
+                  >
+                    <span className="pack-tile__top">
+                      {pack.tag ? <span className="pack-tile__tag">{pack.tag}</span> : <span />}
+                      <span className="pack-tile__check"><CheckBadge /></span>
+                    </span>
                     <span className="pack-tile__name">{pack.name}</span>
-                    <br />
-                    <span className="pack-tile__meta">{pack.items.length} cards</span>
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActionsPackId(pack.id)}
-                  className="custom-pack-row__options"
-                  aria-label={`Options for ${pack.name}: send or delete`}
-                  aria-haspopup="dialog"
-                >
-                  <More size={16} strokeWidth={3} />
-                </button>
-              </div>
-            );
-          })}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+
+        <div className="pack-section">
+          <h3 className="pack-section__title">Your packs</h3>
+          {customPacks.length > 0 && (
+            <div className="pack-grid">
+              {customPacks.map((pack, index) => {
+                const key = customKey(pack.id);
+                return (
+                  <div key={pack.id} className="custom-pack-row">
+                    <button
+                      type="button"
+                      onClick={() => toggleKey(key)}
+                      aria-pressed={selectedKeys.includes(key)}
+                      className="pack-tile"
+                      style={{ ...tileStyle(undefined, index), width: "100%" }}
+                    >
+                      <span className="pack-tile__top">
+                        <span className="pack-tile__tag">Yours</span>
+                        <span className="pack-tile__check"><CheckBadge /></span>
+                      </span>
+                      <span>
+                        <span className="pack-tile__name">{pack.name}</span>
+                        <br />
+                        <span className="pack-tile__meta">{pack.items.length} cards</span>
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActionsPackId(pack.id)}
+                      className="custom-pack-row__options"
+                      aria-label={`Options for ${pack.name}: send or delete`}
+                      aria-haspopup="dialog"
+                    >
+                      <More size={16} strokeWidth={3} />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setIsEditorOpen(true)}
+            aria-haspopup="dialog"
+            className="btn btn-dashed"
+          >
+            <Plus size={18} strokeWidth={3} />
+            Make an inside-joke pack
+          </button>
+
+          <button type="button" onClick={() => fileInputRef.current?.click()} className="text-link">
+            <Upload size={16} />
+            Got a pack file from a friend? Upload it
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json,.txt,application/json,text/plain"
+            className="visually-hidden"
+            tabIndex={-1}
+            aria-hidden="true"
+            onChange={(e) => handleFileChosen(e.target.files?.[0])}
+          />
         </div>
-
-        <button
-          type="button"
-          onClick={() => setIsEditorOpen(true)}
-          aria-haspopup="dialog"
-          className="btn btn-dashed"
-        >
-          <Plus size={18} strokeWidth={3} />
-          Make an inside-joke pack
-        </button>
-
-        <button type="button" onClick={() => fileInputRef.current?.click()} className="text-link">
-          <Upload size={16} />
-          Got a pack file from a friend? Upload it
-        </button>
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept=".json,.txt,application/json,text/plain"
-          className="visually-hidden"
-          tabIndex={-1}
-          aria-hidden="true"
-          onChange={(e) => handleFileChosen(e.target.files?.[0])}
-        />
       </section>
 
       {isEditorOpen && (
@@ -295,12 +316,14 @@ export default function PackSelection({ value, onChange, onStartGame }: PackSele
         />
       )}
 
-      <div className="screen__spacer" />
-
-      <button type="button" onClick={handleStartGame} disabled={pickedCount === 0} className="btn btn-candy">
-        {pickedCount === 0 ? "Pick a pack to start" : "Let’s go, Ags!"}
-      </button>
       <p className="footer-note">Made on the Quad, best played at the Silo</p>
+
+      {/* Pinned to the bottom so it stays reachable while scrolling through packs. */}
+      <div className="start-dock">
+        <button type="button" onClick={handleStartGame} disabled={pickedCount === 0} className="btn btn-candy">
+          {pickedCount === 0 ? "Pick a pack to start" : "Let\u2019s go, Ags!"}
+        </button>
+      </div>
     </div>
   );
 }
