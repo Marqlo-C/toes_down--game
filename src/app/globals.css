@@ -41,6 +41,11 @@
 
 * { box-sizing: border-box; }
 
+html {
+  color-scheme: dark;
+  background-color: var(--aggie-blue-deep);
+}
+
 html, body { margin: 0; padding: 0; }
 
 body {
@@ -51,6 +56,7 @@ body {
     radial-gradient(90% 45% at 50% 0%, var(--aggie-blue-glow) 0%, transparent 70%),
     radial-gradient(80% 35% at 50% 100%, rgba(111, 207, 235, 0.2) 0%, transparent 70%),
     linear-gradient(180deg, var(--aggie-blue-lift) 0%, var(--aggie-blue-deep) 100%);
+  background-color: var(--aggie-blue-deep);
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
 }
