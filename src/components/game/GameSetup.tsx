@@ -61,7 +61,6 @@ export default function GameSetup({ cardCount, timeLimit, onStart, onBack }: Gam
           Back to packs
         </button>
       </div>
-      <p className="footer-note">Made on the Quad, best played at the Silo</p>
     </div>
   );
 }

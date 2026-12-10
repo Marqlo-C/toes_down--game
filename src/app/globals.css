@@ -61,7 +61,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   outline-offset: 3px;
 }
 
-.app-shell { min-height: 100dvh; overflow-x: hidden; }
+/* clip, not hidden: overflow-x: hidden turns the wrapper into its own scroll box,
+   which stopped the start button from staying pinned at the bottom on phones. */
+.app-shell { min-height: 100dvh; overflow-x: clip; }
 
 /* ── Page column ─────────────────────────────────────────────── */
 
@@ -78,17 +80,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 }
 .screen > * { position: relative; }
 .screen__spacer { flex-grow: 1; }
-/* Home packs everything into one phone screen. */
-.screen--home {
-  gap: 12px;
-  padding-top: 10px;
-  /* Shelf tiles: exactly 2 full tiles + a 0.35-tile peek of the next on any phone width. */
-  --tile-w: calc((min(100vw, 440px) - 40px - 24px) / 2.35);
-}
-.screen--home .wordmark { font-size: clamp(2.8rem, 15vw, 3.7rem); margin: 2px 0 4px; }
-.screen--home .hero { gap: 4px; }
-.screen--home .stack { gap: 6px; }
-.screen--home .section-title { font-size: 1.3rem; }
 
 .sky {
   position: fixed;
@@ -417,71 +408,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   border-top: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 -12px 30px rgba(0, 0, 0, 0.3);
 }
-
-/* One-line how-to bar on home: the same info as the old two cards, half the height. */
-.how-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-  gap: 8px;
-  padding: 6px 10px;
-  border-radius: var(--radius-pill);
-  font-size: 0.78rem;
-  font-weight: 800;
-  white-space: nowrap;
-}
-.how-bar__item { display: flex; align-items: center; gap: 8px; }
-.how-bar__item b { font-weight: 900; }
-.how-bar .icon-tile { width: 24px; height: 24px; border-radius: 8px; }
-.how-bar__sep { width: 1px; align-self: stretch; background: rgba(255, 255, 255, 0.18); }
-.pack-section__head { display: flex; justify-content: space-between; align-items: center; }
-
-/* ── Shelves: one sideways-swiping row of packs per section ─── */
-
-.shelf {
-  display: flex;
-  gap: 12px;
-  /* Bleed to the screen edges so tiles slide off-screen, hinting there's more. */
-  margin: -10px -20px -16px;
-  padding: 10px 20px 16px; /* room for the selected tile's lift and shadow */
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: 20px;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-.shelf::-webkit-scrollbar { display: none; }
-.shelf > * { flex: 0 0 auto; scroll-snap-align: start; }
-.shelf .pack-tile { width: var(--tile-w, 136px); min-height: 80px; padding: 10px 12px; border-radius: 20px; }
-.shelf .pack-tile__tag { white-space: nowrap; }
-.shelf .pack-tile[aria-pressed="true"] {
-  box-shadow: var(--candy-highlight), 0 6px 0 var(--tile-base), 0 0 0 3px #fff, 0 10px 16px rgba(0, 0, 0, 0.4);
-}
-.shelf .pack-tile__name { font-size: 1.15rem; }
-.shelf .custom-pack-row { width: var(--tile-w, 136px); }
-.shelf .custom-pack-row .pack-tile { width: 100%; }
-.shelf .custom-pack-row__options { top: -6px; right: -6px; }
-
-.shelf-action {
-  width: var(--tile-w, 136px);
-  min-height: 80px;
-  border-radius: 20px;
-  border: 2px dashed rgba(255, 255, 255, 0.35);
-  background: rgba(255, 255, 255, 0.04);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 8px;
-  font-size: 0.8125rem;
-  font-weight: 900;
-  line-height: 1.15;
-  text-align: center;
-  cursor: pointer;
-}
-.shelf-action:hover { border-color: var(--gold-text); color: var(--gold-text); }
 
 .custom-pack-row { position: relative; }
 .custom-pack-row__options {

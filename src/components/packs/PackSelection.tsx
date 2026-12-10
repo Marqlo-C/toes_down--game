@@ -183,7 +183,7 @@ export default function PackSelection({ value, onChange, onStartGame }: PackSele
   const pickedCount = selectedKeys.length;
 
   return (
-    <div className="screen screen--home">
+    <div className="screen">
       <SkyDecor />
 
       <CompactTopBar shown={heroHidden} pickedCount={pickedCount} />
@@ -198,34 +198,30 @@ export default function PackSelection({ value, onChange, onStartGame }: PackSele
         </p>
       </header>
 
-      <div className="how-bar glass">
-        <span className="how-bar__item">
-          <span className="icon-tile icon-tile--gold"><ArrowsVertical size={16} strokeWidth={2.8} /></span>
-          <span><b>Swipe up/down</b> · got it</span>
-        </span>
-        <span className="how-bar__sep" aria-hidden="true" />
-        <span className="how-bar__item">
-          <span className="icon-tile icon-tile--blue"><ArrowsHorizontal size={16} strokeWidth={2.8} /></span>
-          <span><b>Sideways</b> · skip</span>
-        </span>
+      <div className="hint-grid">
+        <div className="hint glass">
+          <span className="icon-tile icon-tile--gold"><ArrowsVertical size={18} strokeWidth={2.8} /></span>
+          <div><b>Swipe up/down</b><br /><span>Got it</span></div>
+        </div>
+        <div className="hint glass">
+          <span className="icon-tile icon-tile--blue"><ArrowsHorizontal size={18} strokeWidth={2.8} /></span>
+          <div><b>Swipe sideways</b><br /><span>Skip it</span></div>
+        </div>
       </div>
 
       <section className="stack" aria-labelledby="packs-heading">
-        <h2 id="packs-heading" className="visually-hidden">Pick your packs</h2>
+        <div className="section-head">
+          <h2 id="packs-heading" className="section-title">Pick your packs</h2>
+          <span className="count-pill" aria-live="polite">{pickedCount} picked</span>
+        </div>
 
         {loading && <p className="tagline">Loading packs…</p>}
         {loadError && <p className="tagline">Couldn&apos;t load the packs. Refresh to try again.</p>}
 
-        {packGroups.map((group, groupIndex) => (
+        {packGroups.map((group) => (
           <div key={group.name} className="pack-section">
-            <div className="pack-section__head">
-              <h3 className="pack-section__title">{group.name}</h3>
-              {groupIndex === 0 && (
-                <span className="count-pill" aria-live="polite">{pickedCount} picked</span>
-              )}
-            </div>
-            {/* One sideways-swiping row per section, so the home screen fits one screen. */}
-            <div className="shelf" role="group" aria-label={`${group.name} packs`}>
+            <h3 className="pack-section__title">{group.name}</h3>
+            <div className="pack-grid">
               {group.packs.map((pack, index) => {
                 const key = builtInKey(pack.id);
                 return (
@@ -239,7 +235,7 @@ export default function PackSelection({ value, onChange, onStartGame }: PackSele
                   >
                     <span className="pack-tile__top">
                       {pack.tag ? <span className="pack-tile__tag">{pack.tag}</span> : <span />}
-                      <span className="pack-tile__check"><CheckBadge size={22} /></span>
+                      <span className="pack-tile__check"><CheckBadge /></span>
                     </span>
                     <span className="pack-tile__name">{pack.name}</span>
                   </button>
@@ -251,50 +247,62 @@ export default function PackSelection({ value, onChange, onStartGame }: PackSele
 
         <div className="pack-section">
           <h3 className="pack-section__title">Your packs</h3>
-          <div className="shelf" role="group" aria-label="Your packs">
-            <button type="button" onClick={() => setIsEditorOpen(true)} aria-haspopup="dialog" className="shelf-action">
-              <Plus size={22} strokeWidth={3} />
-              Make a pack
-            </button>
-            <button type="button" onClick={() => fileInputRef.current?.click()} className="shelf-action">
-              <Upload size={22} />
-              Upload a pack
-            </button>
+          {customPacks.length > 0 && (
+            <div className="pack-grid">
+              {customPacks.map((pack, index) => {
+                const key = customKey(pack.id);
+                return (
+                  <div key={pack.id} className="custom-pack-row">
+                    <button
+                      type="button"
+                      onClick={() => toggleKey(key)}
+                      aria-pressed={selectedKeys.includes(key)}
+                      className="pack-tile"
+                      style={{ ...tileStyle(undefined, index), width: "100%" }}
+                    >
+                      <span className="pack-tile__top">
+                        <span className="pack-tile__tag">Yours</span>
+                        <span className="pack-tile__check"><CheckBadge /></span>
+                      </span>
+                      <span>
+                        <span className="pack-tile__name">{pack.name}</span>
+                        <br />
+                        <span className="pack-tile__meta">{pack.items.length} cards</span>
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActionsPackId(pack.id)}
+                      className="custom-pack-row__options"
+                      aria-label={`Options for ${pack.name}: send or delete`}
+                      aria-haspopup="dialog"
+                    >
+                      <More size={16} strokeWidth={3} />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
 
-            {customPacks.map((pack, index) => {
-              const key = customKey(pack.id);
-              return (
-                <div key={pack.id} className="custom-pack-row">
-                  <button
-                    type="button"
-                    onClick={() => toggleKey(key)}
-                    aria-pressed={selectedKeys.includes(key)}
-                    className="pack-tile"
-                    style={tileStyle(undefined, index)}
-                  >
-                    <span className="pack-tile__top">
-                      <span className="pack-tile__tag">{pack.items.length} cards</span>
-                      <span className="pack-tile__check"><CheckBadge size={22} /></span>
-                    </span>
-                    <span className="pack-tile__name">{pack.name}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActionsPackId(pack.id)}
-                    className="custom-pack-row__options"
-                    aria-label={`Options for ${pack.name}: send or delete`}
-                    aria-haspopup="dialog"
-                  >
-                    <More size={16} strokeWidth={3} />
-                  </button>
-                </div>
-              );
-            })}
-          </div>
+          <button
+            type="button"
+            onClick={() => setIsEditorOpen(true)}
+            aria-haspopup="dialog"
+            className="btn btn-dashed"
+          >
+            <Plus size={18} strokeWidth={3} />
+            Make an inside-joke pack
+          </button>
+
+          <button type="button" onClick={() => fileInputRef.current?.click()} className="text-link">
+            <Upload size={16} />
+            Got a pack file from a friend? Upload it
+          </button>
           <input
             ref={fileInputRef}
             type="file"
-            accept=".txt,.json,text/plain,application/json"
+            accept=".json,.txt,application/json,text/plain"
             className="visually-hidden"
             tabIndex={-1}
             aria-hidden="true"
@@ -321,6 +329,8 @@ export default function PackSelection({ value, onChange, onStartGame }: PackSele
           onClose={() => setPendingImport(null)}
         />
       )}
+
+      <p className="footer-note">Made on the Quad, best played at the Silo</p>
 
       {/* Pinned to the bottom so it stays reachable while scrolling through packs. */}
       <div className="start-dock">
