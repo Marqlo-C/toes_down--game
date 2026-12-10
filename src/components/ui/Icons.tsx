@@ -88,3 +88,29 @@ export function Bus(props: IconProps) {
     </Svg>
   );
 }
+
+export function More(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <circle cx="5" cy="12" r="1.4" fill="currentColor" />
+      <circle cx="12" cy="12" r="1.4" fill="currentColor" />
+      <circle cx="19" cy="12" r="1.4" fill="currentColor" />
+    </Svg>
+  );
+}
+
+export function LinkIcon(props: IconProps) {
+  return <Svg {...props}><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></Svg>;
+}
+
+export function Upload(props: IconProps) {
+  return <Svg {...props}><path d="M12 15V4M7 9l5-5 5 5M5 20h14" /></Svg>;
+}
+
+export function Download(props: IconProps) {
+  return <Svg {...props}><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></Svg>;
+}
+
+export function Trash(props: IconProps) {
+  return <Svg {...props}><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></Svg>;
+}

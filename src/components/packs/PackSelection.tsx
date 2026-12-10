@@ -1,11 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import SkyDecor from "@/components/brand/SkyDecor";
 import Wordmark from "@/components/brand/Wordmark";
 import CustomPackEditor from "@/components/packs/CustomPackEditor";
-import { ArrowsHorizontal, ArrowsVertical, CheckBadge, Close, Plus } from "@/components/ui/Icons";
+import ImportPackDialog from "@/components/packs/ImportPackDialog";
+import PackActionsSheet from "@/components/packs/PackActionsSheet";
+import { ArrowsHorizontal, ArrowsVertical, CheckBadge, More, Plus, Upload } from "@/components/ui/Icons";
+import {
+  newPackId,
+  packFromLocationHash,
+  readPackFile,
+  uniqueName,
+  type PackData,
+  type ParseResult,
+} from "@/lib/customPacks";
 import type { Card, CustomPack, Pack, PackColor } from "@/types/game";
 
 /** Picks and custom packs live in the parent so they survive between rounds. */
@@ -53,6 +63,19 @@ export default function PackSelection({ value, onChange, onStartGame }: PackSele
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  /** Custom pack whose options sheet is open. */
+  const [actionsPackId, setActionsPackId] = useState<string | null>(null);
+  /** Pack waiting for the player to confirm an import (from a link or a file). */
+  const [pendingImport, setPendingImport] = useState<ParseResult | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Opened from a share link (…/#pack=…)? Offer to add it, then tidy the URL.
+  useEffect(() => {
+    const incoming = packFromLocationHash(window.location.hash);
+    if (!incoming) return;
+    setPendingImport(incoming);
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+  }, []);
 
   useEffect(() => {
     async function loadPacks() {
@@ -79,21 +102,35 @@ export default function PackSelection({ value, onChange, onStartGame }: PackSele
     }));
   };
 
-  const handleSaveCustomPack = (name: string, items: string[]) => {
-    const id = `custom-${Date.now()}`;
+  /** Saves a new custom pack (made here or imported) and picks it. */
+  const addCustomPack = ({ name, items }: PackData) => {
+    const id = newPackId();
     onChange((prev) => ({
-      customPacks: [...prev.customPacks, { id, name, items }],
+      customPacks: [...prev.customPacks, { id, name: uniqueName(name, prev.customPacks), items }],
       selectedKeys: [...prev.selectedKeys, customKey(id)],
     }));
+  };
+
+  const handleSaveCustomPack = (name: string, items: string[]) => {
+    addCustomPack({ name, items });
     setIsEditorOpen(false);
   };
 
-  const handleRemoveCustomPack = (id: string) => {
+  const handleDeleteCustomPack = (id: string) => {
     onChange((prev) => ({
       customPacks: prev.customPacks.filter((pack) => pack.id !== id),
       selectedKeys: prev.selectedKeys.filter((key) => key !== customKey(id)),
     }));
+    setActionsPackId(null);
   };
+
+  const handleFileChosen = async (file: File | undefined) => {
+    if (!file) return;
+    setPendingImport(await readPackFile(file));
+    if (fileInputRef.current) fileInputRef.current.value = ""; // allow picking the same file again
+  };
+
+  const actionsPack = customPacks.find((pack) => pack.id === actionsPackId) ?? null;
 
   const handleStartGame = async () => {
     if (selectedKeys.length === 0) return;
@@ -202,11 +239,12 @@ export default function PackSelection({ value, onChange, onStartGame }: PackSele
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleRemoveCustomPack(pack.id)}
-                  className="custom-pack-row__remove"
-                  aria-label={`Remove ${pack.name}`}
+                  onClick={() => setActionsPackId(pack.id)}
+                  className="custom-pack-row__options"
+                  aria-label={`Options for ${pack.name}: send or delete`}
+                  aria-haspopup="dialog"
                 >
-                  <Close size={14} strokeWidth={3} />
+                  <More size={16} strokeWidth={3} />
                 </button>
               </div>
             );
@@ -223,10 +261,38 @@ export default function PackSelection({ value, onChange, onStartGame }: PackSele
           Make an inside-joke pack
         </button>
 
+        <button type="button" onClick={() => fileInputRef.current?.click()} className="text-link">
+          <Upload size={16} />
+          Got a pack file from a friend? Upload it
+        </button>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".json,.txt,application/json,text/plain"
+          className="visually-hidden"
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={(e) => handleFileChosen(e.target.files?.[0])}
+        />
       </section>
 
       {isEditorOpen && (
         <CustomPackEditor onSave={handleSaveCustomPack} onClose={() => setIsEditorOpen(false)} />
+      )}
+
+      {actionsPack && (
+        <PackActionsSheet pack={actionsPack} onDelete={handleDeleteCustomPack} onClose={() => setActionsPackId(null)} />
+      )}
+
+      {pendingImport && (
+        <ImportPackDialog
+          result={pendingImport}
+          onAdd={() => {
+            if (pendingImport.ok) addCustomPack(pendingImport.pack);
+            setPendingImport(null);
+          }}
+          onClose={() => setPendingImport(null)}
+        />
       )}
 
       <div className="screen__spacer" />

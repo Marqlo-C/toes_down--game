@@ -2,9 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Close } from "@/components/ui/Icons";
-
-/** A custom pack needs at least this many prompts to be worth a round. */
-const MIN_CUSTOM_ITEMS = 3;
+import { LIMITS, sanitizePack } from "@/lib/customPacks";
 
 interface CustomPackEditorProps {
   onSave: (name: string, items: string[]) => void;
@@ -34,18 +32,17 @@ export default function CustomPackEditor({ onSave, onClose }: CustomPackEditorPr
   }, [onClose]);
 
   const handleSave = () => {
-    const trimmedName = name.trim();
-    const items = parseItems(itemsText);
-
-    if (!trimmedName) {
+    if (!name.trim()) {
       setError("Give your pack a name.");
       return;
     }
-    if (items.length < MIN_CUSTOM_ITEMS) {
-      setError(`Add at least ${MIN_CUSTOM_ITEMS} cards, one per line.`);
+    // Same rules as imported packs: trims, drops duplicates, caps length.
+    const result = sanitizePack(name, parseItems(itemsText));
+    if (!result.ok) {
+      setError(`Add at least ${LIMITS.minCards} different cards, one per line.`);
       return;
     }
-    onSave(trimmedName, items);
+    onSave(result.pack.name, result.pack.items);
   };
 
   return (
@@ -73,7 +70,7 @@ export default function CustomPackEditor({ onSave, onClose }: CustomPackEditorPr
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g. Dorm floor lore"
             className="input"
-            maxLength={40}
+            maxLength={LIMITS.nameLength}
             autoFocus
           />
         </label>
@@ -92,7 +89,7 @@ export default function CustomPackEditor({ onSave, onClose }: CustomPackEditorPr
             rows={7}
             className="input"
           />
-          <span className="field__help">At least {MIN_CUSTOM_ITEMS} cards. Packs stay until you close the tab.</span>
+          <span className="field__help">At least {LIMITS.minCards} cards. Saved on this device until you delete it.</span>
         </label>
 
         {error && <p className="field__error" role="alert">{error}</p>}
