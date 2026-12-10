@@ -80,14 +80,14 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .screen__spacer { flex-grow: 1; }
 /* Home packs everything into one phone screen. */
 .screen--home {
-  gap: 14px;
-  padding-top: 16px;
+  gap: 12px;
+  padding-top: 10px;
   /* Shelf tiles: exactly 2 full tiles + a 0.35-tile peek of the next on any phone width. */
   --tile-w: calc((min(100vw, 440px) - 40px - 24px) / 2.35);
 }
 .screen--home .wordmark { font-size: clamp(2.8rem, 15vw, 3.7rem); margin: 2px 0 4px; }
-.screen--home .hero { gap: 6px; }
-.screen--home .stack { gap: 8px; }
+.screen--home .hero { gap: 4px; }
+.screen--home .stack { gap: 6px; }
 .screen--home .section-title { font-size: 1.3rem; }
 
 .sky {
@@ -418,6 +418,24 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 -12px 30px rgba(0, 0, 0, 0.3);
 }
 
+/* One-line how-to bar on home: the same info as the old two cards, half the height. */
+.how-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.how-bar__item { display: flex; align-items: center; gap: 8px; }
+.how-bar__item b { font-weight: 900; }
+.how-bar .icon-tile { width: 24px; height: 24px; border-radius: 8px; }
+.how-bar__sep { width: 1px; align-self: stretch; background: rgba(255, 255, 255, 0.18); }
+.pack-section__head { display: flex; justify-content: space-between; align-items: center; }
+
 /* ── Shelves: one sideways-swiping row of packs per section ─── */
 
 .shelf {
@@ -435,19 +453,19 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 }
 .shelf::-webkit-scrollbar { display: none; }
 .shelf > * { flex: 0 0 auto; scroll-snap-align: start; }
-.shelf .pack-tile { width: var(--tile-w, 136px); min-height: 96px; padding: 10px 12px; border-radius: 20px; }
+.shelf .pack-tile { width: var(--tile-w, 136px); min-height: 80px; padding: 10px 12px; border-radius: 20px; }
 .shelf .pack-tile__tag { white-space: nowrap; }
 .shelf .pack-tile[aria-pressed="true"] {
   box-shadow: var(--candy-highlight), 0 6px 0 var(--tile-base), 0 0 0 3px #fff, 0 10px 16px rgba(0, 0, 0, 0.4);
 }
-.shelf .pack-tile__name { font-size: 1.2rem; }
+.shelf .pack-tile__name { font-size: 1.15rem; }
 .shelf .custom-pack-row { width: var(--tile-w, 136px); }
 .shelf .custom-pack-row .pack-tile { width: 100%; }
 .shelf .custom-pack-row__options { top: -6px; right: -6px; }
 
 .shelf-action {
   width: var(--tile-w, 136px);
-  min-height: 96px;
+  min-height: 80px;
   border-radius: 20px;
   border: 2px dashed rgba(255, 255, 255, 0.35);
   background: rgba(255, 255, 255, 0.04);

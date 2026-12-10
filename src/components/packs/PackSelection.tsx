@@ -8,7 +8,7 @@ import CompactTopBar from "@/components/packs/CompactTopBar";
 import CustomPackEditor from "@/components/packs/CustomPackEditor";
 import ImportPackDialog from "@/components/packs/ImportPackDialog";
 import PackActionsSheet from "@/components/packs/PackActionsSheet";
-import { CheckBadge, More, Plus, Upload } from "@/components/ui/Icons";
+import { ArrowsHorizontal, ArrowsVertical, CheckBadge, More, Plus, Upload } from "@/components/ui/Icons";
 import {
   newPackId,
   packFromLocationHash,
@@ -191,20 +191,39 @@ export default function PackSelection({ value, onChange, onStartGame }: PackSele
       <header className="hero" ref={heroRef}>
         <span className="chip">A UC Davis party game</span>
         <Wordmark as="h1" />
+        <p className="tagline">
+          Hold it to your forehead.
+          <br />
+          Moo-ve fast, guess faster.
+        </p>
       </header>
 
+      <div className="how-bar glass">
+        <span className="how-bar__item">
+          <span className="icon-tile icon-tile--gold"><ArrowsVertical size={16} strokeWidth={2.8} /></span>
+          <span><b>Swipe up/down</b> · got it</span>
+        </span>
+        <span className="how-bar__sep" aria-hidden="true" />
+        <span className="how-bar__item">
+          <span className="icon-tile icon-tile--blue"><ArrowsHorizontal size={16} strokeWidth={2.8} /></span>
+          <span><b>Sideways</b> · skip</span>
+        </span>
+      </div>
+
       <section className="stack" aria-labelledby="packs-heading">
-        <div className="section-head">
-          <h2 id="packs-heading" className="section-title">Pick your packs</h2>
-          <span className="count-pill" aria-live="polite">{pickedCount} picked</span>
-        </div>
+        <h2 id="packs-heading" className="visually-hidden">Pick your packs</h2>
 
         {loading && <p className="tagline">Loading packs…</p>}
         {loadError && <p className="tagline">Couldn&apos;t load the packs. Refresh to try again.</p>}
 
-        {packGroups.map((group) => (
+        {packGroups.map((group, groupIndex) => (
           <div key={group.name} className="pack-section">
-            <h3 className="pack-section__title">{group.name}</h3>
+            <div className="pack-section__head">
+              <h3 className="pack-section__title">{group.name}</h3>
+              {groupIndex === 0 && (
+                <span className="count-pill" aria-live="polite">{pickedCount} picked</span>
+              )}
+            </div>
             {/* One sideways-swiping row per section, so the home screen fits one screen. */}
             <div className="shelf" role="group" aria-label={`${group.name} packs`}>
               {group.packs.map((pack, index) => {
