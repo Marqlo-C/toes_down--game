@@ -32,7 +32,7 @@ A mobile-first "Heads Up"-style party game with fullscreen swipe controls, built
 - Pause anytime: the pause button, the back gesture, or leaving fullscreen opens a Paused sheet that freezes the clock
 - Results with a campus rank (Lost on the Quad → Gunrock) and matching headline, accuracy, a full word recap, and "Run it back" to replay the same packs
 - Custom pack editor (name + one card per line). Custom packs are saved in the browser until you delete them
-- Share custom packs: send a link (opens the game with the pack ready to add) or a `.toes-down.json` file; upload a pack file or a plain `.txt` list (one card per line)
+- Share custom packs: send a link (opens the game with the pack ready to add) or a `.toes-down.txt` file; upload a pack file or a plain `.txt` list (one card per line)
 - Audio feedback for correct and skip
 
 ## Word Packs
@@ -139,6 +139,6 @@ The rank ladder and results headlines live in `src/lib/ranks.ts`. Each rank has 
 Custom packs never touch the server. They're saved in the player's browser (`localStorage`) and shared in two ways:
 
 - **Link:** the pack is encoded in the URL's `#pack=…` hash, which browsers don't send to the server. Opening the link shows a preview before anything is added. Very large packs are too long for a link, so the game offers the file instead.
-- **File:** a small JSON file (`{ "format": "toes-down-pack", "version": 1, "name", "cards" }`). Uploading also accepts a plain `.txt` list.
+- **File:** a plain-text `.toes-down.txt` file: the first line is `Toes Down pack: <name>`, then one card per line. It's text because Android's share sheet only accepts certain file types. Uploading also accepts older `.json` pack files and any plain list (named after the file).
 
 Everything imported is validated in `src/lib/customPacks.ts`: max 40-character names, 80-character cards, and 300 cards; duplicates are dropped; at least 3 cards are required.

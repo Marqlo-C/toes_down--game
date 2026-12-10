@@ -488,6 +488,17 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 0 14px rgba(232, 52, 79, 0.55);
 }
 .lane__bike { position: absolute; right: 4px; top: 2px; color: var(--aggie-blue); }
+/* Checkered finish line at the end of the lane. */
+.lane__finish {
+  position: absolute;
+  top: 4px;
+  right: 10px;
+  bottom: 4px;
+  width: 12px;
+  border-radius: 2px;
+  background: conic-gradient(#fff 25%, var(--aggie-blue-deep) 0 50%, #fff 0 75%, var(--aggie-blue-deep) 0) 0 0 / 6px 6px;
+  opacity: 0.9;
+}
 .lane__fill--danger .lane__bike { color: #fff; }
 
 .clock {

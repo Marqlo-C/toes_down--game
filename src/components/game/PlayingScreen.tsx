@@ -58,7 +58,9 @@ export default function PlayingScreen({
   onTouchStart,
   onTouchEnd,
 }: PlayingScreenProps) {
-  const timerPercent = Math.max(0, Math.min(100, (timeLeft / timeLimit) * 100));
+  // The bike rides forward: the lane fills left to right as time passes,
+  // and reaching the finish line on the right means time's up.
+  const elapsedPercent = Math.max(0, Math.min(100, ((timeLimit - timeLeft) / timeLimit) * 100));
   const inDanger = timeLeft <= DANGER_SECONDS;
 
   const cardClass = ["word-card", showCorrect && "word-card--correct", dimmed && !showCorrect && "word-card--dimmed"]
@@ -77,7 +79,8 @@ export default function PlayingScreen({
           aria-valuemax={timeLimit}
           aria-valuenow={timeLeft}
         >
-          <div className={inDanger ? "lane__fill lane__fill--danger" : "lane__fill"} style={{ width: `calc(${timerPercent}% - 4px)` }}>
+          <span className="lane__finish" aria-hidden="true" />
+          <div className={inDanger ? "lane__fill lane__fill--danger" : "lane__fill"} style={{ width: `calc(${elapsedPercent}% - 4px)` }}>
             <Bike className="lane__bike" />
           </div>
         </div>

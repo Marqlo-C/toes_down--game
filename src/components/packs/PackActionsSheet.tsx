@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Close, Download, LinkIcon, Trash } from "@/components/ui/Icons";
-import { sendPackFile, sendPackLink, shareLinkFor, type SendResult } from "@/lib/customPacks";
+import { canSendFiles, sendPackFile, sendPackLink, shareLinkFor, type SendResult } from "@/lib/customPacks";
 import type { CustomPack } from "@/types/game";
 
 interface PackActionsSheetProps {
@@ -14,7 +14,7 @@ interface PackActionsSheetProps {
 const STATUS: Record<SendResult, string> = {
   shared: "Sent!",
   copied: "Link copied. Paste it anywhere.",
-  downloaded: "Pack file saved to your downloads.",
+  downloaded: "Pack file saved to your Downloads. Send it from there.",
   cancelled: "",
   failed: "Couldn't share from this browser. Try Send file.",
 };
@@ -24,6 +24,9 @@ export default function PackActionsSheet({ pack, onDelete, onClose }: PackAction
   const [status, setStatus] = useState("");
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const link = shareLinkFor(pack);
+  // Phones that can share files get "Send file"; elsewhere it can only be saved.
+  const [fileVerb, setFileVerb] = useState<"Send" | "Save">("Save");
+  useEffect(() => setFileVerb(canSendFiles() ? "Send" : "Save"), []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -85,7 +88,7 @@ export default function PackActionsSheet({ pack, onDelete, onClose }: PackAction
               style={{ height: 52 }}
             >
               <Download size={18} />
-              Send file
+              {fileVerb} file
             </button>
             <p className="status-note" role="status">{status}</p>
             <button type="button" onClick={() => setConfirmingDelete(true)} className="btn btn-danger">
