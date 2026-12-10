@@ -4,7 +4,6 @@ import type { CustomPack } from "@/types/game";
 
 const STORAGE_KEY = "toes-down:custom-packs:v1";
 const FILE_FORMAT = "toes-down-pack";
-const FILE_VERSION = 1;
 
 export const LIMITS = {
   nameLength: 40,
@@ -92,25 +91,43 @@ function fileSlug(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "pack";
 }
 
+/** First line of a pack file: `Toes Down pack: <name>`. */
+const FILE_HEADER = /^\s*Toes Down pack:\s*(.+?)\s*$/i;
+
+/**
+ * A plain-text pack file: a header line with the name, then one card per line.
+ * Plain text (not JSON) because Android's share sheet only accepts certain file
+ * types, and text/plain is one of them.
+ */
 export function packToFile(pack: PackData): File {
-  const body = JSON.stringify({ format: FILE_FORMAT, version: FILE_VERSION, name: pack.name, cards: pack.items }, null, 2);
-  return new File([body], `${fileSlug(pack.name)}.toes-down.json`, { type: "application/json" });
+  const body = [`Toes Down pack: ${pack.name}`, ...pack.items].join("\n") + "\n";
+  return new File([body], `${fileSlug(pack.name)}.toes-down.txt`, { type: "text/plain" });
 }
 
-/** Accepts a Toes Down pack file, or a plain .txt list (one card per line, named after the file). */
+/**
+ * Accepts a Toes Down pack file (.txt with a header line, or the older .json
+ * format), or any plain list with one card per line, named after the file.
+ */
 export async function readPackFile(file: File): Promise<ParseResult> {
   if (file.size > LIMITS.fileBytes) return { ok: false, error: "That file is too big to be a pack." };
   const text = await file.text();
 
-  try {
-    const data = JSON.parse(text) as { format?: unknown; name?: unknown; cards?: unknown };
-    if (data && data.format === FILE_FORMAT) return sanitizePack(data.name, data.cards);
+  if (text.trimStart().startsWith("{")) {
+    try {
+      const data = JSON.parse(text) as { format?: unknown; name?: unknown; cards?: unknown };
+      if (data && data.format === FILE_FORMAT) return sanitizePack(data.name, data.cards);
+    } catch {
+      // fall through
+    }
     return { ok: false, error: "That file isn't a Toes Down pack." };
-  } catch {
-    // Not JSON: treat it as a plain list.
-    const name = file.name.replace(/\.(toes-down\.)?(json|txt)$/i, "").replace(/[-_]+/g, " ");
-    return sanitizePack(name, text.split(/\r?\n/));
   }
+
+  const lines = text.split(/\r?\n/);
+  const header = FILE_HEADER.exec(lines[0] ?? "");
+  if (header) return sanitizePack(header[1], lines.slice(1));
+
+  const name = file.name.replace(/\.(toes-down\.)?(json|txt)$/i, "").replace(/[-_]+/g, " ");
+  return sanitizePack(name, lines);
 }
 
 // ── Share links (#pack=…) ─────────────────────────────────────────────────
@@ -150,6 +167,16 @@ export function packFromLocationHash(hash: string): ParseResult | null {
 // ── Sending ───────────────────────────────────────────────────────────────
 
 export type SendResult = "shared" | "copied" | "downloaded" | "cancelled" | "failed";
+
+/** True where the phone's share sheet can send files (most phones); false means we can only save. */
+export function canSendFiles(): boolean {
+  try {
+    const probe = new File(["x"], "probe.txt", { type: "text/plain" });
+    return Boolean(navigator.canShare?.({ files: [probe] }));
+  } catch {
+    return false;
+  }
+}
 
 /** Opens the phone's share sheet with the link; falls back to copying it. */
 export async function sendPackLink(pack: PackData, url: string): Promise<SendResult> {

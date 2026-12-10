@@ -28,12 +28,12 @@ export function useFullscreen() {
       if (document.documentElement.requestFullscreen) {
         await document.documentElement.requestFullscreen();
       }
+      // Don't wait for the rotation: on Android Chrome the lock can take seconds to
+      // settle, and waiting for it left the game stuck on the how-to-play screen.
       const orientation = screen.orientation as LockableOrientation;
-      if (orientation?.lock) {
-        await orientation.lock("landscape").catch(() => {
-          // Not supported on iOS Safari — safe to ignore.
-        });
-      }
+      orientation?.lock?.("landscape")?.catch(() => {
+        // Not supported on iOS Safari or tablets — safe to ignore.
+      });
     } catch {
       return false; // Fullscreen API unavailable — play continues without it.
     }

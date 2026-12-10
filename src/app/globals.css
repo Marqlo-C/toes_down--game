@@ -61,7 +61,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   outline-offset: 3px;
 }
 
-.app-shell { min-height: 100dvh; overflow-x: hidden; }
+/* clip, not hidden: overflow-x: hidden turns the wrapper into its own scroll box,
+   which stopped the start button from staying pinned at the bottom on phones. */
+.app-shell { min-height: 100dvh; overflow-x: clip; }
 
 /* ── Page column ─────────────────────────────────────────────── */
 
@@ -347,7 +349,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 }
 .pack-tile__meta { font-size: 0.75rem; font-weight: 800; opacity: 0.7; }
 
-.pack-section { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; }
+.pack-section { display: flex; flex-direction: column; gap: 8px; margin-top: 2px; }
 .pack-section__title {
   margin: 0;
   font-size: 0.8125rem;
@@ -488,6 +490,17 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 0 14px rgba(232, 52, 79, 0.55);
 }
 .lane__bike { position: absolute; right: 4px; top: 2px; color: var(--aggie-blue); }
+/* Checkered finish line at the end of the lane. */
+.lane__finish {
+  position: absolute;
+  top: 4px;
+  right: 10px;
+  bottom: 4px;
+  width: 12px;
+  border-radius: 2px;
+  background: conic-gradient(#fff 25%, var(--aggie-blue-deep) 0 50%, #fff 0 75%, var(--aggie-blue-deep) 0) 0 0 / 6px 6px;
+  opacity: 0.9;
+}
 .lane__fill--danger .lane__bike { color: #fff; }
 
 .clock {
@@ -619,7 +632,26 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .stat-pill__label { font-size: 0.75rem; font-weight: 900; }
 
 .rank-card { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 24px; }
-.rank-card__badge { width: 46px; height: 46px; border-radius: 15px; font-size: 1.5rem; }
+.rank-badge-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; flex-shrink: 0; }
+.rank-badge {
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--aggie-blue);
+  --badge-top: #ffd24d;
+  --badge-bottom: #ffb000;
+  --badge-base: var(--gold-base);
+  background: linear-gradient(180deg, var(--badge-top), var(--badge-bottom));
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), 0 4px 0 var(--badge-base);
+}
+.rank-badge--pin { --badge-top: #e3eaf5; --badge-bottom: #b5c4dc; --badge-base: #5e7396; }
+.rank-badge--bike { --badge-top: var(--rec-pool-light); --badge-bottom: #5bc3e3; --badge-base: #2d7f99; }
+.rank-badge--bus { --badge-top: #e8344f; --badge-bottom: #b0022a; --badge-base: #6e0019; color: #fff; }
+.rank-badge--egg { --badge-top: #fffbef; --badge-bottom: #f3e4bc; --badge-base: #b8a26c; }
+.rank-badge__level { font-size: 0.6875rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .rank-card__body { flex-grow: 1; min-width: 0; }
 .rank-card__label { font-size: 0.75rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .rank-card__name { font-family: var(--font-display); font-weight: 800; font-size: 1.375rem; line-height: 1.1; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.3); }

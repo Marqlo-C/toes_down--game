@@ -66,8 +66,10 @@ export default function Gameplay({ gameItems, timeLimit, onFinish, onCancel }: G
   }, []);
 
   // ── Setup: must run from a user tap, which the fullscreen API requires ──
-  const handleSetup = useCallback(async () => {
-    await enterFullscreen();
+  const handleSetup = useCallback(() => {
+    // Ask for fullscreen inside this tap (browsers require that), but start the
+    // round right away instead of waiting for fullscreen/rotation to finish.
+    void enterFullscreen();
     armHistoryTrap();
     setGameStarted(true);
     startGame(gameItems);
