@@ -3,7 +3,7 @@
 A free, mobile-first **Heads Up–style party game** built for UC Davis Aggies — hold your phone to your forehead, let your friends shout clues, and swipe your way to Gunrock.
 
 [![Play in Browser](https://img.shields.io/badge/Play_Now-toesdown.marqlott.dev-FFBF00?style=for-the-badge&logo=vercel&logoColor=022851)](https://toesdown.marqlott.dev)
-[![Download for Android](https://img.shields.io/badge/Download_for_Android-APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Marqlo-C/toes_down--game/releases/latest)
+[![Download for Android](https://img.shields.io/badge/Download_for_Android-APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Marqlo-C/toes-down-game/releases/latest)
 
 No accounts, no ads, no tracking — works right in your browser or installed fullscreen on your phone.
 
