@@ -7,6 +7,7 @@ import Wordmark from "@/components/brand/Wordmark";
 import CompactTopBar from "@/components/packs/CompactTopBar";
 import CustomPackEditor from "@/components/packs/CustomPackEditor";
 import ImportPackDialog from "@/components/packs/ImportPackDialog";
+import InstallButton from "@/components/packs/InstallButton";
 import PackActionsSheet from "@/components/packs/PackActionsSheet";
 import { ArrowsHorizontal, ArrowsVertical, CheckBadge, More, Plus, Upload } from "@/components/ui/Icons";
 import {
@@ -189,7 +190,10 @@ export default function PackSelection({ value, onChange, onStartGame }: PackSele
       <CompactTopBar shown={heroHidden} pickedCount={pickedCount} />
 
       <header className="hero" ref={heroRef}>
-        <span className="chip">A UC Davis party game</span>
+        <div className="hero__chips">
+          <span className="chip">A UC Davis party game</span>
+          <InstallButton />
+        </div>
         <Wordmark as="h1" />
         <p className="tagline">
           Hold it to your forehead.

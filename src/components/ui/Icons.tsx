@@ -107,6 +107,11 @@ export function Upload(props: IconProps) {
   return <Svg {...props}><path d="M12 15V4M7 9l5-5 5 5M5 20h14" /></Svg>;
 }
 
+/** iOS Share icon (square with upward arrow). */
+export function Share(props: IconProps) {
+  return <Svg {...props}><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" /></Svg>;
+}
+
 export function Download(props: IconProps) {
   return <Svg {...props}><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></Svg>;
 }

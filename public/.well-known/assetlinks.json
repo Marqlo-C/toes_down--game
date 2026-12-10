@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.toesdown.twa",
+      "sha256_cert_fingerprints": [
+        "4E:A2:29:1D:89:79:CC:E6:33:02:E8:5B:62:6C:1A:87:5F:90:F7:BB:EB:78:40:28:63:07:83:52:70:C7:FC:0F"
+      ]
+    }
+  }
+]

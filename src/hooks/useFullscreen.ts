@@ -41,13 +41,27 @@ export function useFullscreen() {
   }, []);
 
   const exit = useCallback(() => {
-    if (document.fullscreenElement) {
-      document.exitFullscreen().catch(() => {});
-    }
-    try {
-      (screen.orientation as LockableOrientation).unlock?.();
-    } catch {
-      // ignore
+    const orientation = screen.orientation as LockableOrientation;
+    const finishExit = () => {
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+      try {
+        orientation?.unlock?.();
+      } catch {
+        // ignore
+      }
+    };
+
+    if (document.fullscreenElement && orientation?.lock) {
+      // Briefly lock portrait while still fullscreen so Android snaps back upright
+      // instead of lingering in landscape after game over.
+      Promise.race([
+        orientation.lock("portrait").catch(() => {}),
+        new Promise<void>((resolve) => setTimeout(resolve, 250)),
+      ]).then(finishExit);
+    } else {
+      finishExit();
     }
   }, []);
 

@@ -168,6 +168,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 }
 
 .hero { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.hero__chips { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
 
 .footer-note { text-align: center; font-size: 0.75rem; font-weight: 800; color: var(--faint); }
 
@@ -195,6 +196,14 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   color: var(--aggie-blue);
   text-transform: none;
 }
+.chip--install {
+  cursor: pointer;
+  background: rgba(255, 191, 0, 0.18);
+  border-color: rgba(255, 210, 77, 0.55);
+  transition: filter 0.15s ease, transform 0.08s ease;
+}
+.chip--install:hover { filter: brightness(1.1); }
+.chip--install:active { transform: scale(0.96); }
 
 .count-pill {
   padding: 3px 10px;
