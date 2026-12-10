@@ -47,12 +47,13 @@ function Glyph({ icon }: { icon: RankIcon }) {
           <path d="M10 15.5c1.2.8 2.8.8 4 0" />
         </svg>
       );
-    case "mustang": // Gunrock (horse-head profile)
+    case "mustang": // Gunrock (horse-head profile + sparkle)
       return (
-        <svg {...common}>
-          <path d="M7 21h11v-2.5c0-3.5-1.5-6-4-7.5l1.5-2.5c1.5 0 2.5-1 2.5-2.5L15 3h-3.5L7 7.5 5 11l2 1.5 3-1.5.5 1.5L8 16.5z" />
-          <circle cx="12.4" cy="6.4" r="0.7" fill="currentColor" />
-          <path d="M6 21h13" />
+        <svg {...common} width={28} height={28}>
+          <path d="M6 20h12" />
+          <path d="M7.5 20c-.8-3.5-.6-7 1-9.8 1.1-1.9 2.5-3.2 4-3.7V4l2 2.2 3.8 1.8c.6.3.9 1 .6 1.7-.4.9-1.4 1.6-2.8 1.5l-1.9-.3c1.6 2 2.5 5 2.5 9.1" />
+          <circle cx="13" cy="8.5" r="0.7" fill="currentColor" stroke="none" />
+          <path d="M4.8 4.2l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z" fill="currentColor" stroke="none" />
         </svg>
       );
   }

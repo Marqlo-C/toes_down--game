@@ -68,9 +68,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   outline-offset: 3px;
 }
 
-/* clip, not hidden: overflow-x: hidden turns the wrapper into its own scroll box,
-   which stopped the start button from staying pinned at the bottom on phones. */
-.app-shell { min-height: 100dvh; overflow-x: clip; }
+/* clip (not hidden): clips .sky's 100lvh height so short screens like How to Play
+   don't scroll unnecessarily, without breaking position: sticky on .start-dock. */
+.app-shell { min-height: 100dvh; overflow: clip; }
 
 /* ── Page column ─────────────────────────────────────────────── */
 
@@ -654,6 +654,32 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .stat-pill__label { font-size: 0.75rem; font-weight: 900; }
 
 .rank-card { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 24px; }
+.rank-card--bike { border-color: rgba(111, 207, 235, 0.28); }
+.rank-card--bus {
+  background:
+    radial-gradient(75% 120% at 14% 50%, rgba(255, 255, 255, 0.14) 0%, transparent 65%),
+    var(--glass-bg);
+  border-color: rgba(255, 255, 255, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 10px 24px rgba(0, 0, 0, 0.34);
+}
+.rank-card--egg {
+  background:
+    radial-gradient(75% 120% at 14% 50%, rgba(255, 244, 214, 0.22) 0%, transparent 65%),
+    var(--glass-bg);
+  border-color: rgba(255, 232, 170, 0.46);
+  box-shadow: inset 0 1px 0 rgba(255, 248, 224, 0.4), 0 10px 26px rgba(255, 220, 130, 0.14);
+}
+.rank-card--egg .rank-card__name,
+.rank-card--egg .rank-badge__level { color: var(--cream); }
+.rank-card--mustang {
+  background:
+    radial-gradient(85% 130% at 15% 50%, rgba(255, 191, 0, 0.28) 0%, transparent 68%),
+    var(--glass-bg);
+  border-color: rgba(255, 210, 77, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 234, 153, 0.55), 0 10px 28px rgba(255, 191, 0, 0.24);
+}
+.rank-card--mustang .rank-card__name,
+.rank-card--mustang .rank-badge__level { color: var(--gold-text); }
 .rank-badge-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; flex-shrink: 0; }
 .rank-badge {
   width: 48px;
@@ -670,9 +696,66 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), 0 4px 0 var(--badge-base);
 }
 .rank-badge--pin { --badge-top: #e3eaf5; --badge-bottom: #b5c4dc; --badge-base: #5e7396; }
-.rank-badge--bike { --badge-top: var(--rec-pool-light); --badge-bottom: #5bc3e3; --badge-base: #2d7f99; }
-.rank-badge--bus { --badge-top: #e8344f; --badge-bottom: #b0022a; --badge-base: #6e0019; color: #fff; }
-.rank-badge--egg { --badge-top: #fffbef; --badge-bottom: #f3e4bc; --badge-base: #b8a26c; }
+.rank-badge--bike {
+  --badge-top: var(--rec-pool-light);
+  --badge-bottom: #5bc3e3;
+  --badge-base: #2d7f99;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55), 0 4px 0 var(--badge-base), 0 0 12px rgba(111, 207, 235, 0.3);
+}
+.rank-badge--bus,
+.rank-badge--egg,
+.rank-badge--mustang {
+  position: relative;
+  overflow: hidden;
+}
+.rank-badge--bus::after,
+.rank-badge--egg::after,
+.rank-badge--mustang::after {
+  content: "";
+  position: absolute;
+  inset: -20% -60%;
+  transform: translateX(-100%);
+  pointer-events: none;
+}
+.rank-badge--bus {
+  --badge-top: #ef445c;
+  --badge-bottom: #b0022a;
+  --badge-base: #6e0019;
+  color: #fff;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), 0 4px 0 var(--badge-base), 0 0 0 2px rgba(232, 52, 79, 0.35), 0 0 15px rgba(232, 52, 79, 0.45);
+}
+.rank-badge--bus::after {
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.35) 50%, transparent 60%);
+  animation: badge-sheen 3.6s ease-in-out infinite;
+}
+.rank-badge--egg {
+  --badge-top: #fffdf5;
+  --badge-bottom: #f3e4bc;
+  --badge-base: #b8a26c;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.9), 0 4px 0 var(--badge-base), 0 0 0 2px rgba(255, 224, 122, 0.5), 0 0 18px rgba(255, 240, 190, 0.45);
+}
+.rank-badge--egg::after {
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.58) 50%, transparent 60%);
+  animation: badge-sheen 3.2s ease-in-out infinite;
+}
+.rank-badge--mustang {
+  --badge-top: #ffe999;
+  --badge-bottom: #f2a900;
+  --badge-base: var(--gold-base);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.8),
+    0 4px 0 var(--badge-base),
+    0 0 0 3px rgba(255, 210, 77, 0.35),
+    0 0 22px rgba(255, 191, 0, 0.55);
+}
+.rank-badge--mustang::after {
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.72) 50%, transparent 60%);
+  animation: badge-sheen 2.6s ease-in-out infinite;
+}
+@keyframes badge-sheen {
+  0%, 55% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
 .rank-badge__level { font-size: 0.6875rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .rank-card__body { flex-grow: 1; min-width: 0; }
 .rank-card__label { font-size: 0.75rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }

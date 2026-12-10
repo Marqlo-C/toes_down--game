@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "incremental": false,
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "outDir": ".test-dist",
+    "rootDir": "."
+  },
+  "include": ["src/lib/**/*.ts", "src/types/**/*.ts", "tests/**/*.test.ts"]
+}

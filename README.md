@@ -4,6 +4,11 @@ A mobile-first "Heads Up"-style party game with fullscreen swipe controls, built
 
 **Live:** https://toesdown.vercel.app
 
+[![Download for Android](https://img.shields.io/badge/Download_for_Android-APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Marqlo-C/toes_down--game/releases/latest)
+
+> **Android:** Click the button above, download the `.apk` from the latest release, and open it to install (game & word-pack updates load automatically).  
+> **iPhone:** Open [toesdown.vercel.app](https://toesdown.vercel.app) in Safari or Chrome → tap **+ Install** (Share → Add to Home Screen).
+
 ## Collaborators (Google Student Developer Team):
 
 | Name | GitHub |

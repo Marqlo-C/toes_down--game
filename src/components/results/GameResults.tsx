@@ -44,7 +44,7 @@ export default function GameResults({ score, onRunItBack, onChangePacks }: GameR
         </div>
       </section>
 
-      <section className="rank-card glass" aria-label="Your rank">
+      <section className={`rank-card rank-card--${rank.icon} glass`} aria-label="Your rank">
         <RankBadge icon={rank.icon} level={level} />
         <div className="rank-card__body">
           <div className="rank-card__label">Your rank</div>

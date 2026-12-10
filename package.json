@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "rm -rf .test-dist && tsc -p tsconfig.test.json && node -r ./tests/register-alias.cjs --test .test-dist/tests"
   },
   "dependencies": {
     "react": "^19.0.0",
