@@ -78,6 +78,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 }
 .screen > * { position: relative; }
 .screen__spacer { flex-grow: 1; }
+/* Home packs everything into one phone screen. */
+.screen--home { gap: 14px; padding-top: 20px; }
+.screen--home .hero { gap: 8px; }
+.screen--home .stack { gap: 10px; }
 
 .sky {
   position: fixed;
@@ -347,7 +351,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 }
 .pack-tile__meta { font-size: 0.75rem; font-weight: 800; opacity: 0.7; }
 
-.pack-section { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; }
+.pack-section { display: flex; flex-direction: column; gap: 8px; margin-top: 2px; }
 .pack-section__title {
   margin: 0;
   font-size: 0.8125rem;
@@ -406,6 +410,52 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   border-top: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 -12px 30px rgba(0, 0, 0, 0.3);
 }
+
+/* ── Shelves: one sideways-swiping row of packs per section ─── */
+
+.shelf {
+  display: flex;
+  gap: 12px;
+  /* Bleed to the screen edges so tiles slide off-screen, hinting there's more. */
+  margin: -10px -20px -16px;
+  padding: 10px 20px 16px; /* room for the selected tile's lift and shadow */
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 20px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.shelf::-webkit-scrollbar { display: none; }
+.shelf > * { flex: 0 0 auto; scroll-snap-align: start; }
+.shelf .pack-tile { width: 136px; min-height: 92px; padding: 10px 12px; border-radius: 20px; }
+.shelf .pack-tile[aria-pressed="true"] {
+  box-shadow: var(--candy-highlight), 0 6px 0 var(--tile-base), 0 0 0 3px #fff, 0 10px 16px rgba(0, 0, 0, 0.4);
+}
+.shelf .pack-tile__name { font-size: 1.125rem; }
+.shelf .custom-pack-row { width: 136px; }
+.shelf .custom-pack-row .pack-tile { width: 100%; }
+.shelf .custom-pack-row__options { top: -6px; right: -6px; }
+
+.shelf-action {
+  width: 104px;
+  min-height: 92px;
+  border-radius: 20px;
+  border: 2px dashed rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.04);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px;
+  font-size: 0.8125rem;
+  font-weight: 900;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+}
+.shelf-action:hover { border-color: var(--gold-text); color: var(--gold-text); }
 
 .custom-pack-row { position: relative; }
 .custom-pack-row__options {
