@@ -47,7 +47,6 @@ keystore-info.txt
 /android/.gradle/
 /android/build/
 /android/app/build/
-/android/app-release-unsigned.apk
-/android/app-release-unsigned-aligned.apk
-/android/app-release-signed.apk.idsig
-/android/app-release-bundle.aab
+*.apk
+*.apk.idsig
+*.aab
