@@ -1,6 +1,7 @@
 "use client";
 
 import SkyDecor from "@/components/brand/SkyDecor";
+import { rankFor } from "@/lib/ranks";
 import type { GameScore } from "@/types/game";
 
 interface GameResultsProps {
@@ -14,6 +15,7 @@ interface GameResultsProps {
 export default function GameResults({ score, onRunItBack, onChangePacks }: GameResultsProps) {
   const total = score.correct + score.skipped;
   const accuracy = total > 0 ? Math.round((score.correct / total) * 100) : 0;
+  const { rank, level, next } = rankFor(score.correct);
 
   return (
     <div className="screen">
@@ -21,7 +23,7 @@ export default function GameResults({ score, onRunItBack, onChangePacks }: GameR
 
       <header className="hero">
         <span className="chip">Round over</span>
-        <h1 className="headline-3d">That&apos;s the round!</h1>
+        <h1 className="headline-3d">{rank.headline}</h1>
       </header>
 
       <section className="score-card pop-in" aria-label="Final score">
@@ -38,6 +40,29 @@ export default function GameResults({ score, onRunItBack, onChangePacks }: GameR
             <div className="stat-pill__value">{score.skipped}</div>
             <div className="stat-pill__label">skipped</div>
           </div>
+        </div>
+      </section>
+
+      <section className="rank-card glass" aria-label="Your rank">
+        <span className="step__number rank-card__badge" aria-hidden="true">{level}</span>
+        <div className="rank-card__body">
+          <div className="rank-card__label">Your rank</div>
+          <div className="rank-card__name">{rank.name}</div>
+        </div>
+        <div className="rank-card__next">
+          {next ? (
+            <>
+              Next: {next.name}
+              <br />
+              at {next.min}+
+            </>
+          ) : (
+            <>
+              Top of
+              <br />
+              the herd
+            </>
+          )}
         </div>
       </section>
 

@@ -30,7 +30,7 @@ A mobile-first "Heads Up"-style party game with fullscreen swipe controls, built
 - How-to-play screen, 3-2-1 countdown, and a bike-lane timer that turns red in the last 10 seconds
 - Each card shows its pack name and number
 - Pause anytime: the pause button, the back gesture, or leaving fullscreen opens a Paused sheet that freezes the clock
-- Results with accuracy, a full word recap, and "Run it back" to replay the same packs
+- Results with a campus rank (Lost on the Quad → Gunrock) and matching headline, accuracy, a full word recap, and "Run it back" to replay the same packs
 - Custom pack editor (name + one card per line); picks and custom packs persist between rounds
 - Audio feedback for correct and skip
 
@@ -91,13 +91,13 @@ src/
 │       ├── packs/route.ts   # GET  → list of built-in packs
 │       └── items/route.ts   # POST → prompts for the chosen pack ids
 ├── components/
-│   ├── brand/               # Wordmark, SkyDecor (cow spots + sparkles)
+│   ├── brand/               # Wordmark, ToeO (the toe "o"), SkyDecor (cow spots + sparkles)
 │   ├── game/                # Gameplay orchestrator + GameSetup, Countdown, PlayingScreen, PausedDialog
 │   ├── packs/               # PackSelection home screen + CustomPackEditor sheet
 │   ├── results/             # GameResults
 │   └── ui/                  # Icons
 ├── hooks/                   # useGameState, useSwipeControls, useFullscreen, useGameSounds
-├── lib/                     # packs (server-only file access), text, shuffle
+├── lib/                     # packs (server-only file access), ranks, text, shuffle
 ├── types/                   # shared game types
 └── data/packs/              # built-in word packs, one .txt per pack, plus packs.json settings
 public/
@@ -125,3 +125,7 @@ To give a pack a tag and tile color, add it to `src/data/packs/packs.json`:
 ```
 
 Colors: `gold`, `cream`, `blue`, `slate`. Packs listed there show first, in that order; any others follow alphabetically with no tag.
+
+## Ranks
+
+The rank ladder and results headlines live in `src/lib/ranks.ts`. Each rank has a name, the minimum correct answers to earn it, and a headline. Keep the list sorted by `min`.

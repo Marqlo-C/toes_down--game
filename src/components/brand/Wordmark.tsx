@@ -1,4 +1,4 @@
-import Image from "next/image";
+import ToeO from "@/components/brand/ToeO";
 
 interface WordmarkProps {
   /** Heading level — `h1` on the home screen, `h2` elsewhere. */
@@ -11,9 +11,7 @@ export default function Wordmark({ as: Heading = "h1", size = "lg" }: WordmarkPr
   return (
     <Heading className={size === "sm" ? "wordmark wordmark--sm" : "wordmark"} aria-label="Toes Down">
       <span aria-hidden="true">t</span>
-      <span aria-hidden="true" className="wordmark__toe">
-        <Image src="/images/o-toe.png" alt="" width={96} height={96} priority />
-      </span>
+      <ToeO />
       <span aria-hidden="true">es down</span>
     </Heading>
   );

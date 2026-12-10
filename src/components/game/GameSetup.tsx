@@ -1,4 +1,5 @@
 import SkyDecor from "@/components/brand/SkyDecor";
+import ToeO from "@/components/brand/ToeO";
 import { Expand } from "@/components/ui/Icons";
 
 interface GameSetupProps {
@@ -22,7 +23,11 @@ export default function GameSetup({ cardCount, timeLimit, onStart, onBack }: Gam
 
       <header className="hero">
         <span className="chip">How to play</span>
-        <h1 className="headline-3d">Toes on the line.</h1>
+        <h1 className="headline-3d" aria-label="Toes on the line.">
+          <span aria-hidden="true">T</span>
+          <ToeO />
+          <span aria-hidden="true">es on the line.</span>
+        </h1>
       </header>
 
       <ol className="steps">
