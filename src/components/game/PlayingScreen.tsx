@@ -1,5 +1,5 @@
 import type { TouchEvent } from "react";
-import { ArrowsHorizontal, ArrowsVertical, Bike } from "@/components/ui/Icons";
+import { ArrowsHorizontal, ArrowsVertical, Bike, Expand } from "@/components/ui/Icons";
 import type { ScoreSummary } from "@/types/game";
 
 /** Below this many seconds the lane turns Unitrans red. */
@@ -16,8 +16,9 @@ interface PlayingScreenProps {
   showCorrect: boolean;
   /** Dims the card while the next word is loading. */
   dimmed: boolean;
-  needsFullscreenResume: boolean;
-  onResumeFullscreen: () => void;
+  /** Show the "Go fullscreen" pill (only where the browser supports it). */
+  showFullscreenPrompt: boolean;
+  onGoFullscreen: () => void;
   onEndGame: () => void;
   onTouchStart: (e: TouchEvent<HTMLElement>) => void;
   onTouchEnd: (e: TouchEvent<HTMLElement>) => void;
@@ -48,8 +49,8 @@ export default function PlayingScreen({
   timeLimit,
   showCorrect,
   dimmed,
-  needsFullscreenResume,
-  onResumeFullscreen,
+  showFullscreenPrompt,
+  onGoFullscreen,
   onEndGame,
   onTouchStart,
   onTouchEnd,
@@ -82,9 +83,10 @@ export default function PlayingScreen({
         </button>
       </div>
 
-      {needsFullscreenResume && (
-        <button type="button" onClick={onResumeFullscreen} className="btn btn-glass" style={{ alignSelf: "center", width: "auto" }}>
-          Tap to go fullscreen
+      {showFullscreenPrompt && (
+        <button type="button" onClick={onGoFullscreen} className="btn btn-glass" style={{ alignSelf: "center", width: "auto", height: 40 }}>
+          <Expand size={16} strokeWidth={2.8} />
+          Go fullscreen
         </button>
       )}
 

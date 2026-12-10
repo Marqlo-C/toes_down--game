@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 // `lock`/`unlock` exist on Android Chrome but are missing from some TS DOM typings and from iOS Safari.
 type LockableOrientation = ScreenOrientation & {
@@ -6,8 +6,22 @@ type LockableOrientation = ScreenOrientation & {
   unlock?: () => void;
 };
 
-/** Fullscreen + landscape lock for gameplay. `enter` must run inside a user tap. */
+/**
+ * Fullscreen + landscape lock for gameplay. `enter` must run inside a user tap.
+ * `isSupported` is false where the page can't go fullscreen at all (e.g. iPhone Safari).
+ */
 export function useFullscreen() {
+  const [isSupported, setIsSupported] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    setIsSupported(Boolean(document.fullscreenEnabled));
+    const sync = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    sync();
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
+
   /** Resolves `true` if the page actually went fullscreen. */
   const enter = useCallback(async (): Promise<boolean> => {
     try {
@@ -23,7 +37,7 @@ export function useFullscreen() {
     } catch {
       return false; // Fullscreen API unavailable — play continues without it.
     }
-    return !!document.fullscreenElement;
+    return Boolean(document.fullscreenElement);
   }, []);
 
   const exit = useCallback(() => {
@@ -37,5 +51,5 @@ export function useFullscreen() {
     }
   }, []);
 
-  return { enter, exit };
+  return { enter, exit, isSupported, isFullscreen };
 }

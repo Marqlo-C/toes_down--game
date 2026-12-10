@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Countdown from "@/components/game/Countdown";
 import GameSetup from "@/components/game/GameSetup";
+import PausedDialog from "@/components/game/PausedDialog";
 import PlayingScreen from "@/components/game/PlayingScreen";
 import { useFullscreen } from "@/hooks/useFullscreen";
 import { useGameSounds } from "@/hooks/useGameSounds";
@@ -11,9 +12,10 @@ import { useSwipeControls } from "@/hooks/useSwipeControls";
 import type { GameScore } from "@/types/game";
 
 const COUNTDOWN_SECONDS = 3;
-/** How long "CORRECT!" shows before the answer is recorded. */
+/** How long "Got it!" shows before the answer is recorded. */
 const CORRECT_FLASH_MS = 500;
-const END_GAME_PROMPT = "End this game now? Your current score will be finalized.";
+/** History entry pushed at round start so the phone's back gesture pauses instead of leaving. */
+const HISTORY_TRAP = { toesDownGame: true };
 
 interface GameplayProps {
   gameItems: string[];
@@ -23,18 +25,23 @@ interface GameplayProps {
 }
 
 /**
- * Runs one round: setup → countdown → playing. Owns fullscreen, sounds and
- * back-gesture handling; hands the score to `onFinish` when the round ends.
+ * Runs one round: setup → countdown → playing (→ paused). Owns fullscreen,
+ * sounds and back-gesture handling; hands the score to `onFinish` when the round ends.
  */
 export default function Gameplay({ gameItems, timeLimit, onFinish, onCancel }: GameplayProps) {
   const [gameStarted, setGameStarted] = useState(false);
   const [countdown, setCountdown] = useState(COUNTDOWN_SECONDS);
   const [showCorrect, setShowCorrect] = useState(false);
-  const [needsFullscreenResume, setNeedsFullscreenResume] = useState(false);
-  const navigationPromptActiveRef = useRef(false);
-  const suppressNavigationHandlingRef = useRef(false);
+  const historyTrapArmedRef = useRef(false);
+  const finishingRef = useRef(false);
+  const wasFullscreenRef = useRef(false);
 
-  const { enter: enterFullscreen, exit: exitFullscreen } = useFullscreen();
+  const {
+    enter: enterFullscreen,
+    exit: exitFullscreen,
+    isSupported: fullscreenSupported,
+    isFullscreen,
+  } = useFullscreen();
   const playSound = useGameSounds();
   const {
     gameState,
@@ -43,21 +50,28 @@ export default function Gameplay({ gameItems, timeLimit, onFinish, onCancel }: G
     cardNumber,
     score,
     actionInProgress,
+    paused,
+    pause,
+    resume,
     startGame,
     beginPlay,
     markCorrect,
     markSkipped,
-    resetGame,
   } = useGameState(timeLimit);
+
+  const armHistoryTrap = useCallback(() => {
+    if (historyTrapArmedRef.current) return;
+    window.history.pushState(HISTORY_TRAP, "", window.location.href);
+    historyTrapArmedRef.current = true;
+  }, []);
 
   // ── Setup: must run from a user tap, which the fullscreen API requires ──
   const handleSetup = useCallback(async () => {
-    const isFullscreen = await enterFullscreen();
-    setNeedsFullscreenResume(!isFullscreen);
-    window.history.pushState({ toesDownGame: true }, "", window.location.href);
+    await enterFullscreen();
+    armHistoryTrap();
     setGameStarted(true);
     startGame(gameItems);
-  }, [enterFullscreen, startGame, gameItems]);
+  }, [enterFullscreen, armHistoryTrap, startGame, gameItems]);
 
   // ── Countdown ───────────────────────────────────────────────────────────
   useEffect(() => {
@@ -76,7 +90,7 @@ export default function Gameplay({ gameItems, timeLimit, onFinish, onCancel }: G
   }, [gameState, beginPlay]);
 
   // ── Answers ─────────────────────────────────────────────────────────────
-  const canAnswer = gameState === "playing" && !actionInProgress;
+  const canAnswer = gameState === "playing" && !paused && !actionInProgress;
 
   const handleCorrect = useCallback(() => {
     if (!canAnswer) return;
@@ -101,76 +115,60 @@ export default function Gameplay({ gameItems, timeLimit, onFinish, onCancel }: G
   });
 
   // ── Ending the round ────────────────────────────────────────────────────
-  useEffect(() => {
-    if (gameState === "finished") {
-      exitFullscreen();
-      onFinish(score);
-    }
-  }, [gameState, score, onFinish, exitFullscreen]);
-
-  const finalizeGame = useCallback(() => {
-    suppressNavigationHandlingRef.current = true;
+  const finish = useCallback(() => {
+    if (finishingRef.current) return;
+    finishingRef.current = true;
     exitFullscreen();
-    resetGame();
     onFinish(score);
-    setTimeout(() => {
-      suppressNavigationHandlingRef.current = false;
-    }, 0);
-  }, [exitFullscreen, resetGame, onFinish, score]);
+  }, [exitFullscreen, onFinish, score]);
 
-  const handleEndGame = useCallback(() => {
-    if (window.confirm(END_GAME_PROMPT)) finalizeGame();
-  }, [finalizeGame]);
+  useEffect(() => {
+    if (gameState === "finished") finish();
+  }, [gameState, finish]);
 
-  // Back gesture or leaving fullscreen mid-round asks before ending the game.
-  const promptToEndGame = useCallback(async () => {
-    if (navigationPromptActiveRef.current) return;
-    if (!gameStarted || gameState === "finished") return;
-
-    navigationPromptActiveRef.current = true;
-    if (window.confirm(END_GAME_PROMPT)) {
-      finalizeGame();
-    } else {
-      window.history.pushState({ toesDownGame: true }, "", window.location.href);
-      if (!document.fullscreenElement) {
-        setNeedsFullscreenResume(!(await enterFullscreen()));
-      } else {
-        setNeedsFullscreenResume(false);
-      }
+  // ── Pause / resume ──────────────────────────────────────────────────────
+  const handleResume = useCallback(async () => {
+    armHistoryTrap();
+    if (fullscreenSupported && !document.fullscreenElement) {
+      await enterFullscreen(); // the Resume tap counts as the required user gesture
     }
-    navigationPromptActiveRef.current = false;
-  }, [gameStarted, gameState, finalizeGame, enterFullscreen]);
+    resume();
+  }, [armHistoryTrap, fullscreenSupported, enterFullscreen, resume]);
 
+  // Back gesture: pause mid-round, or bail out during the countdown.
   useEffect(() => {
     const handlePopState = () => {
-      if (suppressNavigationHandlingRef.current) return;
-      void promptToEndGame();
+      historyTrapArmedRef.current = false;
+      if (finishingRef.current) return;
+      if (gameState === "playing") {
+        pause();
+      } else if (gameState === "ready") {
+        exitFullscreen();
+        onCancel();
+      }
     };
-    const handleFullscreenChange = () => {
-      if (suppressNavigationHandlingRef.current || document.fullscreenElement) return;
-      void promptToEndGame();
-    };
-
     window.addEventListener("popstate", handlePopState);
-    document.addEventListener("fullscreenchange", handleFullscreenChange);
-    return () => {
-      window.removeEventListener("popstate", handlePopState);
-      document.removeEventListener("fullscreenchange", handleFullscreenChange);
-    };
-  }, [promptToEndGame]);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, [gameState, pause, exitFullscreen, onCancel]);
+
+  // Dropping out of fullscreen mid-round (Esc, system gesture) pauses too.
+  useEffect(() => {
+    if (wasFullscreenRef.current && !isFullscreen && gameState === "playing" && !finishingRef.current) {
+      pause();
+    }
+    wasFullscreenRef.current = isFullscreen;
+  }, [isFullscreen, gameState, pause]);
 
   const handleCancel = useCallback(() => {
     exitFullscreen();
     onCancel();
   }, [exitFullscreen, onCancel]);
 
-  const handleResumeFullscreen = useCallback(async () => {
-    setNeedsFullscreenResume(!(await enterFullscreen()));
-  }, [enterFullscreen]);
-
   // ── Render ──────────────────────────────────────────────────────────────
   if (!gameStarted) {
-    return <GameSetup onStart={handleSetup} onBack={handleCancel} />;
+    return (
+      <GameSetup cardCount={gameItems.length} timeLimit={timeLimit} onStart={handleSetup} onBack={handleCancel} />
+    );
   }
 
   if (gameState === "ready") {
@@ -179,19 +177,24 @@ export default function Gameplay({ gameItems, timeLimit, onFinish, onCancel }: G
 
   if (gameState === "playing") {
     return (
-      <PlayingScreen
-        word={currentItem}
-        cardNumber={cardNumber}
-        score={score}
-        timeLeft={timeLeft}
-        timeLimit={timeLimit}
-        showCorrect={showCorrect}
-        dimmed={actionInProgress}
-        needsFullscreenResume={needsFullscreenResume}
-        onResumeFullscreen={handleResumeFullscreen}
-        onEndGame={handleEndGame}
-        {...swipeHandlers}
-      />
+      <>
+        <PlayingScreen
+          word={currentItem}
+          cardNumber={cardNumber}
+          score={score}
+          timeLeft={timeLeft}
+          timeLimit={timeLimit}
+          showCorrect={showCorrect}
+          dimmed={actionInProgress}
+          showFullscreenPrompt={fullscreenSupported && !isFullscreen && !paused}
+          onGoFullscreen={enterFullscreen}
+          onEndGame={pause}
+          {...swipeHandlers}
+        />
+        {paused && (
+          <PausedDialog timeLeft={timeLeft} score={score} onResume={handleResume} onEndRound={finish} />
+        )}
+      </>
     );
   }
 

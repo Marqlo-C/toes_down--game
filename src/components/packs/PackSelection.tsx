@@ -213,16 +213,19 @@ export default function PackSelection({ value, onChange, onStartGame }: PackSele
 
         <button
           type="button"
-          onClick={() => setIsEditorOpen((prev) => !prev)}
-          aria-expanded={isEditorOpen}
+          onClick={() => setIsEditorOpen(true)}
+          aria-haspopup="dialog"
           className="btn btn-dashed"
         >
           <Plus size={18} strokeWidth={3} />
           Make an inside-joke pack
         </button>
 
-        {isEditorOpen && <CustomPackEditor onSave={handleSaveCustomPack} />}
       </section>
+
+      {isEditorOpen && (
+        <CustomPackEditor onSave={handleSaveCustomPack} onClose={() => setIsEditorOpen(false)} />
+      )}
 
       <div className="screen__spacer" />
 

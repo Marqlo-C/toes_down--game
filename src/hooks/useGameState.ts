@@ -7,7 +7,10 @@ const ANSWER_COOLDOWN_MS = 800;
 
 const EMPTY_SCORE: GameScore = { correct: 0, skipped: 0, items: [] };
 
-/** Round state machine: selecting → ready (countdown) → playing → finished. */
+/**
+ * Round state machine: selecting → ready (countdown) → playing → finished.
+ * While playing, `paused` freezes the clock and ignores answers.
+ */
 export function useGameState(timeLimit: number) {
   const [gameState, setGameState] = useState<GameState>("selecting");
   const [timeLeft, setTimeLeft] = useState(timeLimit);
@@ -16,6 +19,7 @@ export function useGameState(timeLimit: number) {
   const [score, setScore] = useState<GameScore>(EMPTY_SCORE);
   const [actionInProgress, setActionInProgress] = useState(false);
   const [lastAnswerAt, setLastAnswerAt] = useState(0);
+  const [paused, setPaused] = useState(false);
 
   const resetGame = useCallback(() => {
     setGameState("selecting");
@@ -23,6 +27,7 @@ export function useGameState(timeLimit: number) {
     setItemIndex(0);
     setActionInProgress(false);
     setLastAnswerAt(0);
+    setPaused(false);
     setScore(EMPTY_SCORE);
   }, [timeLimit]);
 
@@ -34,10 +39,12 @@ export function useGameState(timeLimit: number) {
 
   const beginPlay = useCallback(() => setGameState("playing"), []);
   const endGame = useCallback(() => setGameState("finished"), []);
+  const pause = useCallback(() => setPaused(true), []);
+  const resume = useCallback(() => setPaused(false), []);
 
   const recordAnswer = useCallback(
     (status: AnswerStatus) => {
-      if (gameState !== "playing" || actionInProgress) return;
+      if (gameState !== "playing" || paused || actionInProgress) return;
 
       const now = Date.now();
       if (now - lastAnswerAt < ANSWER_COOLDOWN_MS) return;
@@ -62,15 +69,15 @@ export function useGameState(timeLimit: number) {
         }, ANSWER_COOLDOWN_MS);
       });
     },
-    [gameState, actionInProgress, lastAnswerAt, items, itemIndex]
+    [gameState, paused, actionInProgress, lastAnswerAt, items, itemIndex]
   );
 
   const markCorrect = useCallback(() => recordAnswer("correct"), [recordAnswer]);
   const markSkipped = useCallback(() => recordAnswer("skipped"), [recordAnswer]);
 
-  // Countdown clock while playing.
+  // Countdown clock while playing (and not paused).
   useEffect(() => {
-    if (gameState !== "playing") return;
+    if (gameState !== "playing" || paused) return;
 
     const timer = setInterval(() => {
       setTimeLeft((prev) => {
@@ -84,7 +91,7 @@ export function useGameState(timeLimit: number) {
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [gameState]);
+  }, [gameState, paused]);
 
   return {
     gameState,
@@ -94,6 +101,9 @@ export function useGameState(timeLimit: number) {
     cardNumber: itemIndex + 1,
     score,
     actionInProgress,
+    paused,
+    pause,
+    resume,
     resetGame,
     startGame,
     beginPlay,
