@@ -883,8 +883,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .sheet {
   width: 100%;
   max-width: 440px;
-  max-height: 92dvh;
+  max-height: calc(100% - max(12px, env(safe-area-inset-top)));
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 12px 20px max(26px, env(safe-area-inset-bottom));
   border-radius: 32px 32px 0 0;
   display: flex;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { CSSProperties } from "react";
 import { Close } from "@/components/ui/Icons";
 import { LIMITS, sanitizePack } from "@/lib/customPacks";
 
@@ -21,6 +22,7 @@ export default function CustomPackEditor({ onSave, onClose }: CustomPackEditorPr
   const [name, setName] = useState("");
   const [itemsText, setItemsText] = useState("");
   const [error, setError] = useState("");
+  const [viewportStyle, setViewportStyle] = useState<CSSProperties | undefined>(undefined);
   const cardCount = parseItems(itemsText).length;
 
   useEffect(() => {
@@ -28,7 +30,31 @@ export default function CustomPackEditor({ onSave, onClose }: CustomPackEditorPr
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+
+    // Lock background page scroll while the sheet is open.
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    // Keep the sheet sized to the visible area above the mobile keyboard (iOS + Android).
+    const vv = window.visualViewport;
+    const syncViewport = () => {
+      if (!vv) return;
+      setViewportStyle({
+        top: vv.offsetTop,
+        height: vv.height,
+        bottom: "auto",
+      });
+    };
+    syncViewport();
+    vv?.addEventListener("resize", syncViewport);
+    vv?.addEventListener("scroll", syncViewport);
+
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = prevOverflow;
+      vv?.removeEventListener("resize", syncViewport);
+      vv?.removeEventListener("scroll", syncViewport);
+    };
   }, [onClose]);
 
   const handleSave = () => {
@@ -48,6 +74,7 @@ export default function CustomPackEditor({ onSave, onClose }: CustomPackEditorPr
   return (
     <div
       className="overlay overlay--bottom"
+      style={viewportStyle}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose(); // tap outside the sheet
       }}
@@ -71,7 +98,6 @@ export default function CustomPackEditor({ onSave, onClose }: CustomPackEditorPr
             placeholder="e.g. Dorm floor lore"
             className="input"
             maxLength={LIMITS.nameLength}
-            autoFocus
           />
         </label>
 
@@ -86,7 +112,7 @@ export default function CustomPackEditor({ onSave, onClose }: CustomPackEditorPr
             value={itemsText}
             onChange={(e) => setItemsText(e.target.value)}
             placeholder={"Tercero fire alarm\nThe CoHo line\nPicnic Day"}
-            rows={7}
+            rows={5}
             className="input"
           />
           <span className="field__help">At least {LIMITS.minCards} cards. Saved on this device until you delete it.</span>
