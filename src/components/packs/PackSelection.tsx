@@ -175,7 +175,7 @@ export default function PackSelection({ value, onChange, onStartGame }: PackSele
       <SkyDecor />
 
       <header className="hero">
-        <span className="chip">Go Ags! · The Great Aggie Card-off</span>
+        <span className="chip">A UC Davis party game</span>
         <Wordmark as="h1" />
         <p className="tagline">
           Hold it to your forehead.
